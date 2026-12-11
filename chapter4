@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 4: Light — Interactive Games & Workbook (Grade 2)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #E0F2FE 0%, #F0FDF4 50%, #FFFFFF 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.7)); }
+            50% { filter: drop-shadow(0 0 20px rgba(250, 204, 21, 1)); }
+        }
+        .glow-active {
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes dashMove {
+            to { stroke-dashoffset: -24; }
+        }
+        .light-ray-animated {
+            stroke-dasharray: 8 4;
+            animation: dashMove 0.8s linear infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            70% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* Flashcard 3D Flip */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .backface-hidden { backface-visibility: hidden; }
+
+        /* Crossword Cell Styling */
+        .cw-cell {
+            aspect-ratio: 1 / 1;
+            transition: all 0.15s ease;
+        }
+    </style>
+</head>
+<body class="text-slate-700 pb-24 md:pb-12">
+
+    <!-- Top Header -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b-4 border-sky-200">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-300 to-emerald-300 flex items-center justify-center text-3xl shadow-inner animate-float">
+                    💡
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Grade 2 Science • Prathomsuksa 2</span>
+                    <h1 class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-tight">Chapter 4: <span class="text-sky-600">Light</span> <span class="text-emerald-600 text-base sm:text-xl font-bold">— Interactive Games & Workbook</span></h1>
+                </div>
+            </div>
+
+            <!-- Star Counter Badge -->
+            <div id="star-badge" class="flex items-center gap-2 bg-amber-50 border-2 border-amber-300 px-4 py-1.5 rounded-full shadow-sm transition-transform duration-200">
+                <span class="text-2xl">⭐</span>
+                <div class="text-sm sm:text-base font-extrabold text-amber-800">
+                    Stars: <span id="total-stars" class="text-lg text-amber-600">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs (4 Main Sections) -->
+        <nav class="hidden md:flex max-w-5xl mx-auto px-4 pb-3 gap-2.5 justify-center">
+            <button onclick="switchTab('learn')" id="nav-desk-learn" class="flex-1 py-2.5 px-3 rounded-2xl font-bold text-sm lg:text-base flex items-center justify-center gap-2 transition-all shadow-md bg-sky-500 text-white scale-105">
+                <span>📖</span> Learn & Explore
+            </button>
+            <button onclick="switchTab('vocab')" id="nav-desk-vocab" class="flex-1 py-2.5 px-3 rounded-2xl font-bold text-sm lg:text-base flex items-center justify-center gap-2 transition-all bg-white hover:bg-emerald-50 text-slate-600 border-2 border-slate-100">
+                <span>🔤</span> Vocabulary Cards
+            </button>
+            <button onclick="switchTab('workbook')" id="nav-desk-workbook" class="flex-1 py-2.5 px-3 rounded-2xl font-bold text-sm lg:text-base flex items-center justify-center gap-2 transition-all bg-white hover:bg-sky-50 text-slate-600 border-2 border-slate-100">
+                <span>🎮</span> Workbook Games (A–E)
+            </button>
+            <button onclick="switchTab('quiz')" id="nav-desk-quiz" class="flex-1 py-2.5 px-3 rounded-2xl font-bold text-sm lg:text-base flex items-center justify-center gap-2 transition-all bg-white hover:bg-emerald-50 text-slate-600 border-2 border-slate-100">
+                <span>🏆</span> Fun Quiz
+            </button>
+        </nav>
+    </header>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-sky-200 z-50 px-1 py-2 flex justify-around items-center shadow-lg">
+        <button onclick="switchTab('learn')" id="nav-mob-learn" class="flex flex-col items-center p-1.5 rounded-xl text-sky-600 bg-sky-100 font-bold w-1/4">
+            <span class="text-xl">📖</span>
+            <span class="text-[11px] mt-0.5">Learn</span>
+        </button>
+        <button onclick="switchTab('vocab')" id="nav-mob-vocab" class="flex flex-col items-center p-1.5 rounded-xl text-slate-500 font-semibold w-1/4">
+            <span class="text-xl">🔤</span>
+            <span class="text-[11px] mt-0.5">Cards</span>
+        </button>
+        <button onclick="switchTab('workbook')" id="nav-mob-workbook" class="flex flex-col items-center p-1.5 rounded-xl text-slate-500 font-semibold w-1/4">
+            <span class="text-xl">🎮</span>
+            <span class="text-[11px] mt-0.5">Games A–E</span>
+        </button>
+        <button onclick="switchTab('quiz')" id="nav-mob-quiz" class="flex flex-col items-center p-1.5 rounded-xl text-slate-500 font-semibold w-1/4">
+            <span class="text-xl">🏆</span>
+            <span class="text-[11px] mt-0.5">Quiz</span>
+        </button>
+    </nav>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-box" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-[-10px]">
+        <div class="bg-slate-800 text-white px-5 py-2.5 rounded-full shadow-xl font-semibold text-sm sm:text-base flex items-center gap-2 border-2 border-sky-300">
+            <span id="toast-text">Speaking...</span>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-5xl mx-auto px-4 pt-6">
+
+        <!-- ==========================================
+             TAB 1: LEARN & EXPLORE
+        =========================================== -->
+        <section id="section-learn" class="space-y-8 pop-in">
+
+            <!-- Quick Callout Banner to Workbook Games -->
+            <div class="bg-gradient-to-r from-sky-500 to-emerald-500 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <span class="text-4xl bg-white/20 p-2.5 rounded-2xl">🎮</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold">Ready to practice Pages 44–47?</h2>
+                        <p class="text-sm text-sky-50">Play all 5 interactive Workbook Games (Exercises A to E) and earn stars!</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('workbook')" class="bg-white text-sky-700 hover:bg-sky-50 font-extrabold px-5 py-3 rounded-2xl shadow-md transition transform hover:scale-105 shrink-0">
+                    Play Workbook Games ➡️
+                </button>
+            </div>
+
+            <!-- Intro Card: What is light? -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200">
+                <div class="flex flex-col sm:flex-row items-center gap-6">
+                    <div class="text-6xl bg-sky-100 p-4 rounded-3xl shadow-inner animate-float">☀️</div>
+                    <div class="text-center sm:text-left">
+                        <div class="inline-flex items-center gap-2 bg-sky-50 px-3.5 py-1 rounded-full text-sm font-bold text-sky-700 mb-2 border border-sky-200">
+                            <span>What is light?</span>
+                            <button onclick="speakText('Light is a form of energy that enables us to see the things around us.')" class="hover:scale-110 transition text-lg" title="Listen">🔊</button>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">Light Enables Us to See!</h2>
+                        <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+                            <span class="font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-lg">Light</span> is a <span class="underline decoration-emerald-400 decoration-4 font-bold text-slate-800">form of energy</span> that enables us to see the things around us. Without light, we cannot see anything in the dark!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Light Sources: Natural vs Artificial & Non-luminous -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-emerald-200 space-y-6">
+                <div class="border-b-2 border-slate-100 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Lesson 1 • Light Sources</span>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mt-2">Luminous vs. Non-luminous Objects</h3>
+                    <p class="text-base text-slate-600 mt-1">Objects that produce their own light are called <b>light sources</b> (or <b>luminous objects</b>). Tap any card to listen! 🔊</p>
+                </div>
+
+                <!-- Natural Light Sources -->
+                <div class="bg-emerald-50/70 rounded-3xl p-5 border-2 border-emerald-200">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+                        <div>
+                            <h4 class="text-lg sm:text-xl font-bold text-emerald-800">🌿 Natural Light Sources</h4>
+                            <p class="text-sm text-emerald-700">Found in nature and not made by humans</p>
+                        </div>
+                        <button onclick="speakText('Natural light sources: The Sun, stars, lightning, fireflies')" class="bg-white text-emerald-700 px-3.5 py-1.5 rounded-full text-sm font-bold shadow-sm hover:bg-emerald-100">🔊 Listen</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="natural-cards"></div>
+                </div>
+
+                <!-- Artificial Light Sources -->
+                <div class="bg-sky-50/70 rounded-3xl p-5 border-2 border-sky-200">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+                        <div>
+                            <h4 class="text-lg sm:text-xl font-bold text-sky-800">💡 Artificial Light Sources</h4>
+                            <p class="text-sm text-sky-700">Made by humans to give off light</p>
+                        </div>
+                        <button onclick="speakText('Artificial light sources: Lighted candles, campfires, glowing electric bulbs, traffic lights')" class="bg-white text-sky-700 px-3.5 py-1.5 rounded-full text-sm font-bold shadow-sm hover:bg-sky-100">🔊 Listen</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="artificial-cards"></div>
+                </div>
+
+                <!-- Non-luminous Objects -->
+                <div class="bg-slate-50 rounded-3xl p-5 border-2 border-slate-200">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+                        <div>
+                            <h4 class="text-lg sm:text-xl font-bold text-slate-800">🌑 Non-luminous Objects</h4>
+                            <p class="text-sm text-slate-600">Objects that do NOT produce their own light (The Moon reflects sunlight!)</p>
+                        </div>
+                        <button onclick="speakText('Non-luminous objects: The Moon, food, pencils, books, rocks')" class="bg-white text-slate-700 px-3.5 py-1.5 rounded-full text-sm font-bold shadow-sm hover:bg-slate-200">🔊 Listen</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3" id="nonluminous-cards"></div>
+                </div>
+            </div>
+
+            <!-- Interactive Ray Lab -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200 space-y-5">
+                <div class="border-b-2 border-slate-100 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-3 py-1 rounded-full">Lesson 2 • Interactive Ray Lab</span>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mt-2">How Light Travels & How We See</h3>
+                    <p class="text-base text-slate-600 mt-1">Light travels in a <b class="text-sky-600">straight line in all directions</b>. Choose an experiment below!</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="setSimMode('all-directions')" id="sim-btn-all" class="sim-mode-btn p-3 rounded-2xl font-bold text-sm border-2 border-sky-400 bg-sky-100 text-sky-900 shadow-sm transition">
+                        🕯️ 1. Straight Line in All Directions
+                    </button>
+                    <button onclick="setSimMode('luminous')" id="sim-btn-lum" class="sim-mode-btn p-3 rounded-2xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-sky-50 transition">
+                        🧠 2. Seeing Luminous Objects
+                    </button>
+                    <button onclick="setSimMode('reflection')" id="sim-btn-ref" class="sim-mode-btn p-3 rounded-2xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-emerald-50 transition">
+                        📖 3. Reflected Light
+                    </button>
+                </div>
+
+                <div class="relative rounded-3xl overflow-hidden border-4 border-slate-700 shadow-inner transition-colors duration-500" id="sim-stage" style="background-color: #1e293b;">
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-4 bg-slate-800/90 text-white border-b border-slate-700">
+                        <span id="sim-title" class="font-bold text-sm sm:text-base text-amber-300">Experiment 1: Light travels in a straight line in all directions</span>
+                        <button onclick="toggleSimLight()" id="sim-power-btn" class="px-4 py-1.5 rounded-full font-bold text-sm shadow-lg transition bg-amber-400 text-slate-900 hover:bg-amber-300">
+                            💡 <span id="sim-power-text">Turn Light OFF</span>
+                        </button>
+                    </div>
+
+                    <div class="w-full h-64 sm:h-72 flex items-center justify-center p-2">
+                        <!-- Scene 1 -->
+                        <svg id="svg-scene-all" viewBox="0 0 500 260" class="w-full h-full max-w-xl">
+                            <g id="rays-all">
+                                <line x1="250" y1="115" x2="250" y2="15" stroke="#FDE047" stroke-width="4" stroke-linecap="round" class="light-ray-animated"/>
+                                <line x1="250" y1="115" x2="350" y2="35" stroke="#FDE047" stroke-width="4" stroke-linecap="round" class="light-ray-animated"/>
+                                <line x1="250" y1="115" x2="390" y2="115" stroke="#FDE047" stroke-width="4" stroke-linecap="round" class="light-ray-animated"/>
+                                <line x1="250" y1="115" x2="350" y2="195" stroke="#FDE047" stroke-width="4" stroke-linecap="round" class="light-ray-animated"/>
+                                <line x1="250" y1="115" x2="250" y2="230" stroke="#FDE047" stroke-width="4" stroke-linecap="round" class="light-ray-animated"/>
+                                <line x1="250" y1="115" x2="150" y2="195" stroke="#FDE047" stroke-width="4" stroke-linecap="round" class="light-ray-animated"/>
+                                <line x1="250" y1="115" x2="110" y2="115" stroke="#FDE047" stroke-width="4" stroke-linecap="round" class="light-ray-animated"/>
+                                <line x1="250" y1="115" x2="150" y2="35" stroke="#FDE047" stroke-width="4" stroke-linecap="round" class="light-ray-animated"/>
+                            </g>
+                            <g transform="translate(65, 125)">
+                                <circle cx="0" cy="0" r="22" fill="#FDBA74"/>
+                                <path d="M-22 -5 Q0 -30 22 -5" fill="#1E293B"/>
+                                <circle cx="9" cy="-2" r="3" fill="#0F172A"/>
+                                <text x="0" y="42" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="bold">Child 1</text>
+                            </g>
+                            <g transform="translate(435, 80)">
+                                <circle cx="0" cy="0" r="22" fill="#FDBA74"/>
+                                <path d="M-22 -5 Q0 -30 22 -5" fill="#1E293B"/>
+                                <circle cx="-9" cy="-2" r="3" fill="#0F172A"/>
+                                <text x="0" y="42" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="bold">Child 2</text>
+                            </g>
+                            <rect x="238" y="130" width="24" height="60" rx="6" fill="#F87171"/>
+                            <path id="flame-all" d="M250 92 Q264 112 250 124 Q236 112 250 92 Z" fill="#FACC15" class="glow-active"/>
+                            <text x="250" y="212" text-anchor="middle" fill="#FDE047" font-size="13" font-weight="bold">Lighted Candle</text>
+                        </svg>
+
+                        <!-- Scene 2 -->
+                        <svg id="svg-scene-lum" viewBox="0 0 500 260" class="w-full h-full max-w-xl hidden">
+                            <g transform="translate(80, 135)">
+                                <rect x="-14" y="0" width="28" height="65" rx="6" fill="#FB7185"/>
+                                <path id="flame-lum" d="M0 -38 Q15 -18 0 -6 Q-15 -18 0 -38 Z" fill="#FACC15" class="glow-active"/>
+                                <text x="0" y="85" text-anchor="middle" fill="#FDE047" font-size="13" font-weight="bold">Candle</text>
+                            </g>
+                            <g id="rays-lum">
+                                <line x1="95" y1="110" x2="255" y2="122" stroke="#FDE047" stroke-width="4" class="light-ray-animated"/>
+                                <text x="175" y="96" text-anchor="middle" fill="#FEF08A" font-size="12" font-weight="bold">1. Light enters eye ➡️</text>
+                            </g>
+                            <g transform="translate(300, 135)">
+                                <path d="M-35 -48 C-35 -90, 55 -90, 55 -28 C55 15, 35 45, 25 60 L-25 60 L-25 32 C-45 32, -45 12, -35 4 L-46 0 L-35 -14 Z" fill="#FDBA74"/>
+                                <ellipse cx="12" cy="-40" rx="28" ry="20" fill="#F472B6" stroke="#DB2777" stroke-width="2"/>
+                                <text x="12" y="-36" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">Brain</text>
+                                <circle cx="-28" cy="-8" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+                                <circle cx="-31" cy="-8" r="4" fill="#0284C7"/>
+                                <text x="-58" y="-20" text-anchor="middle" fill="#7DD3FC" font-size="13" font-weight="bold">Eye</text>
+                                <line id="nerve-lum" x1="-22" y1="-14" x2="0" y2="-30" stroke="#38BDF8" stroke-width="3" stroke-dasharray="4 3"/>
+                            </g>
+                            <g id="thought-lum" transform="translate(425, 62)">
+                                <ellipse cx="0" cy="0" rx="50" ry="35" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/>
+                                <rect x="-6" y="-4" width="12" height="24" rx="3" fill="#FB7185"/>
+                                <path d="M0 -20 Q7 -10 0 -4 Q-7 -10 0 -20 Z" fill="#F59E0B"/>
+                                <text x="0" y="50" text-anchor="middle" fill="#86EFAC" font-size="12" font-weight="bold">2. Brain interprets!</text>
+                            </g>
+                        </svg>
+
+                        <!-- Scene 3 -->
+                        <svg id="svg-scene-ref" viewBox="0 0 500 260" class="w-full h-full max-w-xl hidden">
+                            <g transform="translate(100, 52)">
+                                <rect x="-12" y="-28" width="24" height="15" rx="4" fill="#64748B"/>
+                                <circle id="bulb-circle" cx="0" cy="5" r="20" fill="#FDE047" class="glow-active"/>
+                                <text x="0" y="-34" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="bold">Light Bulb</text>
+                            </g>
+                            <g transform="translate(250, 200)">
+                                <polygon points="-55,-10 0,-25 55,-10 0,10" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+                                <polygon points="-55,-10 0,10 0,24 -55,4" fill="#0284C7"/>
+                                <polygon points="55,-10 0,10 0,24 55,4" fill="#E2E8F0"/>
+                                <text x="0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">Book (Non-luminous)</text>
+                            </g>
+                            <g transform="translate(405, 70)">
+                                <path d="M-26 0 Q0 -22 26 0 Q0 22 -26 0 Z" fill="#FFFFFF" stroke="#38BDF8" stroke-width="3"/>
+                                <circle cx="0" cy="0" r="9" fill="#0284C7"/>
+                                <text x="0" y="-24" text-anchor="middle" fill="#7DD3FC" font-size="13" font-weight="bold">Eye</text>
+                            </g>
+                            <g id="rays-ref">
+                                <line x1="120" y1="70" x2="245" y2="180" stroke="#FDE047" stroke-width="4" class="light-ray-animated"/>
+                                <text x="125" y="138" text-anchor="middle" fill="#FEF08A" font-size="12" font-weight="bold">1. Hits book ↘️</text>
+                                <line x1="255" y1="180" x2="385" y2="80" stroke="#4ADE80" stroke-width="4" class="light-ray-animated"/>
+                                <text x="380" y="145" text-anchor="middle" fill="#86EFAC" font-size="12" font-weight="bold">2. Reflected light ↗️</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="bg-slate-800/95 p-3.5 text-center border-t border-slate-700">
+                        <p id="sim-desc" class="text-white text-sm sm:text-base font-medium">
+                            Light from the candle travels in a <span class="text-amber-300 font-bold">straight line in all directions</span>!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Care for Our Eyes -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-emerald-200 space-y-5">
+                <div class="border-b-2 border-slate-100 pb-4 flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Lesson 3 • Eye Safety</span>
+                        <h3 class="text-2xl font-extrabold text-slate-800 mt-2">Care for Our Eyes 👀</h3>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">Tap the safety buttons below to practice protecting your eyes (+1 ⭐ each)!</p>
+                    </div>
+                    <div class="bg-emerald-100 text-emerald-800 px-4 py-1.5 rounded-2xl font-extrabold text-sm">
+                        Practiced: <span id="eye-care-count">0</span> / 4
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="eye-care-grid"></div>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             TAB 2: VOCABULARY CARDS
+        =========================================== -->
+        <section id="section-vocab" class="hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200">
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-3 py-1 rounded-full">Science Flashcards</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">Vocabulary Cards 🔤</h2>
+                    <p class="text-base text-slate-600 mt-1">Tap any card to flip it and see the meaning, or tap 🔊 to hear the word!</p>
+                </div>
+                <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             TAB 3: WORKBOOK GAMES (EXERCISES A - E)
+        =========================================== -->
+        <section id="section-workbook" class="hidden space-y-6 pop-in">
+            
+            <!-- Workbook Header & Sub-Game Selector -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-sky-200">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4 mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Pages 44–47 Interactive</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Workbook Exercises (Games A–E) 🎮</h2>
+                    </div>
+                    <div class="bg-sky-50 border border-sky-200 px-4 py-2 rounded-2xl text-sm font-bold text-sky-800">
+                        Completed Games: <span id="wb-completed-count" class="text-emerald-600 font-extrabold">0</span> / 5
+                    </div>
+                </div>
+
+                <!-- 5 Game Pills -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <button onclick="switchWorkbookGame('A')" id="wb-btn-A" class="wb-nav-btn p-3 rounded-2xl font-bold text-sm border-2 border-sky-500 bg-sky-500 text-white shadow-sm transition flex flex-col items-center">
+                        <span>Game A</span>
+                        <span class="text-xs opacity-90">Light Sources</span>
+                    </button>
+                    <button onclick="switchWorkbookGame('B')" id="wb-btn-B" class="wb-nav-btn p-3 rounded-2xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 transition flex flex-col items-center">
+                        <span>Game B</span>
+                        <span class="text-xs opacity-75">Cardboard Holes</span>
+                    </button>
+                    <button onclick="switchWorkbookGame('C')" id="wb-btn-C" class="wb-nav-btn p-3 rounded-2xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 transition flex flex-col items-center">
+                        <span>Game C</span>
+                        <span class="text-xs opacity-75">Circle Words</span>
+                    </button>
+                    <button onclick="switchWorkbookGame('D')" id="wb-btn-D" class="wb-nav-btn p-3 rounded-2xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 transition flex flex-col items-center">
+                        <span>Game D</span>
+                        <span class="text-xs opacity-75">Underline Words</span>
+                    </button>
+                    <button onclick="switchWorkbookGame('E')" id="wb-btn-E" class="wb-nav-btn col-span-2 sm:col-span-1 p-3 rounded-2xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 transition flex flex-col items-center">
+                        <span>Game E</span>
+                        <span class="text-xs opacity-75">Crossword</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 GAME A: TICK (✓) THE SOURCES OF LIGHT
+            =========================================== -->
+            <div id="wb-game-A" class="wb-game-panel bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200 space-y-6 pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <span class="inline-block bg-slate-800 text-white font-extrabold px-3 py-0.5 rounded-lg text-sm mr-2">Exercise A</span>
+                        <h3 class="inline-block text-xl sm:text-2xl font-extrabold text-slate-800">Tick (✓) the sources of light.</h3>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">Tap <b>✓ Light Source</b> if the object produces its own light, or <b>✗ Not a Source</b> if it does not!</p>
+                    </div>
+                    <button onclick="resetGameA()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm">🔄 Reset Game A</button>
+                </div>
+
+                <div id="game-a-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <div id="game-a-complete" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-5 text-center pop-in">
+                    <p class="text-xl font-extrabold text-emerald-800">🎉 Amazing! You identified all 6 objects in Exercise A!</p>
+                    <button onclick="switchWorkbookGame('B')" class="mt-3 bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md">Next: Game B (Cardboard Holes) ➡️</button>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 GAME B: CARDBOARD HOLES EXPERIMENT
+            =========================================== -->
+            <div id="wb-game-B" class="wb-game-panel hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200 space-y-6 pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <span class="inline-block bg-slate-800 text-white font-extrabold px-3 py-0.5 rounded-lg text-sm mr-2">Exercise B</span>
+                        <h3 class="inline-block text-xl sm:text-2xl font-extrabold text-slate-800">Cardboard Holes Experiment</h3>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">Study the diagram below. Li can see the light through the holes. Tick (✓) the correct statements. Cross (✗) the incorrect statements.</p>
+                    </div>
+                    <button onclick="resetGameB()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm">🔄 Reset Game B</button>
+                </div>
+
+                <!-- Interactive Diagram Simulator -->
+                <div class="bg-slate-900 rounded-3xl p-4 sm:p-6 border-4 border-sky-300 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-amber-300 font-bold text-sm sm:text-base">🔬 Interactive Lab: Test the Cardboards!</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setCardboardState('aligned')" id="cb-btn-aligned" class="px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-400 text-slate-900 shadow">
+                                ✨ Align Holes
+                            </button>
+                            <button onclick="setCardboardState('shift-middle')" id="cb-btn-middle" class="px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-700 text-white hover:bg-slate-600">
+                                ↔️ Shift Middle Cardboard
+                            </button>
+                            <button onclick="setCardboardState('shift-nearest')" id="cb-btn-nearest" class="px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-700 text-white hover:bg-slate-600">
+                                ↔️ Shift Nearest Cardboard
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SVG of Li, 3 Cardboards with Holes, and Lighted Candle -->
+                    <div class="w-full flex justify-center">
+                        <svg viewBox="0 0 600 220" class="w-full max-w-2xl h-52 sm:h-60">
+                            <!-- Table Surface -->
+                            <line x1="30" y1="185" x2="570" y2="185" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+
+                            <!-- Li (Girl/Boy looking from Left) -->
+                            <g transform="translate(65, 115)">
+                                <circle cx="0" cy="0" r="24" fill="#FDBA74"/>
+                                <path d="M-24 -6 Q0 -34 24 -6" fill="#1E293B"/>
+                                <!-- Eye -->
+                                <circle cx="14" cy="-2" r="5" fill="#FFFFFF"/>
+                                <circle cx="16" cy="-2" r="2.5" fill="#0284C7"/>
+                                <!-- Body -->
+                                <path d="M-16 24 L16 24 L22 70 L-22 70 Z" fill="#38BDF8"/>
+                                <text x="-35" y="4" fill="#FFFFFF" font-size="16" font-weight="bold">Li</text>
+                            </g>
+
+                            <!-- Label: Cardboard with holes -->
+                            <text x="280" y="24" text-anchor="middle" fill="#7DD3FC" font-size="14" font-weight="bold">Cardboard with holes</text>
+                            <line x1="230" y1="30" x2="175" y2="55" stroke="#7DD3FC" stroke-width="1.5" stroke-dasharray="3 3"/>
+                            <line x1="280" y1="30" x2="280" y2="55" stroke="#7DD3FC" stroke-width="1.5" stroke-dasharray="3 3"/>
+                            <line x1="330" y1="30" x2="385" y2="55" stroke="#7DD3FC" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+                            <!-- Cardboard 1 (Left, nearest Li) -->
+                            <g id="cb-board-1" transform="translate(175, 55)">
+                                <rect x="-8" y="0" width="16" height="130" rx="3" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+                                <circle cx="0" cy="58" r="8" fill="#0F172A"/>
+                            </g>
+
+                            <!-- Cardboard 2 (Middle) -->
+                            <g id="cb-board-2" transform="translate(280, 55)" style="transition: transform 0.4s ease;">
+                                <rect x="-8" y="0" width="16" height="130" rx="3" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+                                <circle cx="0" cy="58" r="8" fill="#0F172A"/>
+                            </g>
+
+                            <!-- Cardboard 3 (Right, nearest Candle) -->
+                            <g id="cb-board-3" transform="translate(385, 55)" style="transition: transform 0.4s ease;">
+                                <rect x="-8" y="0" width="16" height="130" rx="3" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+                                <circle cx="0" cy="58" r="8" fill="#0F172A"/>
+                            </g>
+
+                            <!-- Lighted Candle (Right) -->
+                            <g transform="translate(485, 125)">
+                                <rect x="-12" y="0" width="24" height="60" rx="4" fill="#F87171"/>
+                                <rect x="-2" y="-8" width="4" height="8" fill="#334155"/>
+                                <path d="M0 -32 Q12 -16 0 -6 Q-12 -16 0 -32 Z" fill="#FACC15" class="glow-active"/>
+                                <text x="20" y="15" fill="#FDE047" font-size="14" font-weight="bold">Lighted</text>
+                                <text x="20" y="32" fill="#FDE047" font-size="14" font-weight="bold">candle</text>
+                            </g>
+
+                            <!-- Straight Light Ray -->
+                            <line id="cb-light-ray" x1="478" y1="113" x2="88" y2="113" stroke="#FDE047" stroke-width="4" stroke-linecap="round" class="light-ray-animated"/>
+                        </svg>
+                    </div>
+
+                    <div id="cb-status-msg" class="text-center bg-slate-800 text-emerald-300 font-bold text-sm sm:text-base p-3 rounded-2xl">
+                        ✅ All holes are aligned! Light travels in a straight line to Li’s eye, so Li CAN see the lighted candle!
+                    </div>
+                </div>
+
+                <!-- 3 Tick / Cross Statements -->
+                <div id="game-b-statements" class="space-y-4">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <div id="game-b-complete" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-5 text-center pop-in">
+                    <p class="text-xl font-extrabold text-emerald-800">🎉 Great job! You solved Exercise B!</p>
+                    <button onclick="switchWorkbookGame('C')" class="mt-3 bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md">Next: Game C (Circle Correct Words) ➡️</button>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 GAME C: CIRCLE THE CORRECT WORDS
+            =========================================== -->
+            <div id="wb-game-C" class="wb-game-panel hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200 space-y-6 pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <span class="inline-block bg-slate-800 text-white font-extrabold px-3 py-0.5 rounded-lg text-sm mr-2">Exercise C</span>
+                        <h3 class="inline-block text-xl sm:text-2xl font-extrabold text-slate-800">Circle the correct words.</h3>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">Tap the correct word inside each pair of brackets to circle it!</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-800 font-extrabold px-3.5 py-1.5 rounded-xl text-sm">Circled: <span id="game-c-score">0</span> / 9</span>
+                        <button onclick="resetGameC()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-1.5 rounded-xl text-sm">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <div id="game-c-container" class="space-y-5">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <div id="game-c-complete" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-5 text-center pop-in">
+                    <p class="text-xl font-extrabold text-emerald-800">🎉 Fantastic! All 9 words in Exercise C are circled!</p>
+                    <button onclick="switchWorkbookGame('D')" class="mt-3 bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md">Next: Game D (Underline Correct Words) ➡️</button>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 GAME D: UNDERLINE THE CORRECT WORDS
+            =========================================== -->
+            <div id="wb-game-D" class="wb-game-panel hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200 space-y-6 pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <span class="inline-block bg-slate-800 text-white font-extrabold px-3 py-0.5 rounded-lg text-sm mr-2">Exercise D</span>
+                        <h3 class="inline-block text-xl sm:text-2xl font-extrabold text-slate-800">Underline the correct words.</h3>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">Tap the correct word in each pair to underline it in bright mint-green!</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-emerald-100 text-emerald-800 font-extrabold px-3.5 py-1.5 rounded-xl text-sm">Underlined: <span id="game-d-score">0</span> / 9</span>
+                        <button onclick="resetGameD()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-1.5 rounded-xl text-sm">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <div id="game-d-container" class="space-y-5">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <div id="game-d-complete" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-5 text-center pop-in">
+                    <p class="text-xl font-extrabold text-emerald-800">🎉 Brilliant! You underlined all 9 answers in Exercise D!</p>
+                    <button onclick="switchWorkbookGame('E')" class="mt-3 bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md">Next: Game E (Crossword Puzzle) ➡️</button>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 GAME E: CROSSWORD PUZZLE
+            =========================================== -->
+            <div id="wb-game-E" class="wb-game-panel hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200 space-y-6 pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <span class="inline-block bg-slate-800 text-white font-extrabold px-3 py-0.5 rounded-lg text-sm mr-2">Exercise E</span>
+                        <h3 class="inline-block text-xl sm:text-2xl font-extrabold text-slate-800">Use the clues below to complete the crossword puzzle.</h3>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1">Tap any clue or box, then type or tap the letters below! Shaded boxes give helpful letter clues.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="revealCrosswordHint()" class="bg-amber-300 hover:bg-amber-400 text-slate-900 font-bold px-3.5 py-2 rounded-xl text-sm shadow-sm">💡 Reveal Letter</button>
+                        <button onclick="resetGameE()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-sm">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <!-- Crossword Grid & On-screen Keyboard -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- Left: Crossword Matrix (11 cols x 10 rows) -->
+                    <div class="lg:col-span-7 flex flex-col items-center">
+                        <div class="bg-sky-50/70 p-3 sm:p-4 rounded-3xl border-2 border-sky-200 w-full max-w-md">
+                            <div id="crossword-grid" class="grid grid-cols-11 gap-1 w-full">
+                                <!-- 11x10 cells rendered by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Active Clue Banner -->
+                        <div id="cw-active-clue-banner" class="mt-4 w-full max-w-md bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 text-center">
+                            <span id="cw-active-label" class="text-xs font-extrabold uppercase bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">1 Across (→)</span>
+                            <p id="cw-active-text" class="text-sm sm:text-base font-bold text-slate-800 mt-1.5">1. We can use ________ to protect our eyes from glaring sunlight.</p>
+                        </div>
+
+                        <!-- Touch-Friendly Letter Pad -->
+                        <div class="mt-3 w-full max-w-md bg-slate-100 p-2.5 rounded-2xl border border-slate-200">
+                            <div id="cw-keyboard" class="flex flex-wrap justify-center gap-1.5">
+                                <!-- Letters rendered by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Across & Down Clues -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-200">
+                            <h4 class="font-extrabold text-sky-900 text-base mb-2 flex items-center gap-2">
+                                <span class="bg-sky-600 text-white px-2.5 py-0.5 rounded-lg text-sm">Across (→)</span>
+                            </h4>
+                            <div id="cw-clues-across" class="space-y-2"></div>
+                        </div>
+
+                        <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-200">
+                            <h4 class="font-extrabold text-emerald-900 text-base mb-2 flex items-center gap-2">
+                                <span class="bg-emerald-600 text-white px-2.5 py-0.5 rounded-lg text-sm">Down (↓)</span>
+                            </h4>
+                            <div id="cw-clues-down" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="game-e-complete" class="hidden bg-gradient-to-r from-emerald-100 to-sky-100 border-4 border-emerald-400 rounded-3xl p-6 text-center pop-in">
+                    <div class="text-5xl mb-2 animate-bounce">🏆🎉🏆</div>
+                    <h4 class="text-2xl font-extrabold text-emerald-900">Crossword Complete! Super Star!</h4>
+                    <p class="text-base text-slate-700 mt-1">You solved all 5 Eye Care words: SUNGLASSES, DIRECTLY, BRIGHTNESS, LAMPS, and DARK!</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             TAB 4: FUN QUIZ
+        =========================================== -->
+        <section id="section-quiz" class="hidden space-y-6 pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200 max-w-3xl mx-auto">
+                <div class="flex items-center justify-between border-b-2 border-slate-100 pb-4 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-3 py-1 rounded-full">10 Questions</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Chapter 4 Fun Quiz 🏆</h2>
+                    </div>
+                    <div class="bg-emerald-100 text-emerald-800 px-4 py-2 rounded-2xl font-extrabold text-sm sm:text-base">
+                        Question <span id="quiz-current-num">1</span> / 10
+                    </div>
+                </div>
+
+                <div id="quiz-container" class="space-y-6">
+                    <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-gradient-to-r from-sky-400 to-emerald-500 h-full transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+
+                    <div class="bg-sky-50/80 p-6 rounded-3xl border-2 border-sky-200 text-center">
+                        <div id="quiz-emoji" class="text-5xl mb-3">💡</div>
+                        <div class="flex items-center justify-center gap-2">
+                            <h3 id="quiz-question" class="text-lg sm:text-2xl font-bold text-slate-800 leading-relaxed"></h3>
+                            <button onclick="speakCurrentQuizQuestion()" class="w-10 h-10 rounded-full bg-white hover:bg-sky-100 text-sky-600 flex items-center justify-center text-lg shadow-sm shrink-0" title="Listen">🔊</button>
+                        </div>
+                    </div>
+
+                    <div id="quiz-choices" class="grid grid-cols-1 gap-3"></div>
+
+                    <div id="quiz-feedback" class="hidden p-5 rounded-3xl border-2 pop-in">
+                        <div class="flex items-start gap-3">
+                            <span id="feedback-icon" class="text-3xl">🌟</span>
+                            <div>
+                                <h4 id="feedback-title" class="text-lg font-bold"></h4>
+                                <p id="feedback-desc" class="text-sm sm:text-base mt-1"></p>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-right">
+                            <button onclick="nextQuizQuestion()" id="quiz-next-btn" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md transition">Next Question ➡️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="quiz-result-screen" class="hidden text-center py-8 px-4 space-y-6 pop-in">
+                    <div id="result-medal" class="text-8xl animate-bounce">🥇</div>
+                    <div>
+                        <h3 id="result-title" class="text-3xl font-extrabold text-slate-800">Super Science Star!</h3>
+                        <p class="text-xl text-slate-600 font-semibold mt-2">You scored <span id="result-score" class="text-3xl font-extrabold text-sky-600">0</span> out of 10!</p>
+                    </div>
+                    <div id="result-message" class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl text-emerald-900 font-bold text-base max-w-md mx-auto"></div>
+                    <button onclick="startQuiz()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold text-lg px-8 py-3.5 rounded-full shadow-lg transition transform hover:scale-105">Play Quiz Again 🔄</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. AUDIO, SPEECH & CONFETTI HELPERS
+        // ==========================================
+        let synth = null;
+        function playSoundEffect(type) {
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["A3", "G#3"], "8n");
+                } else if (type === 'pop') {
+                    synth.triggerAttackRelease("G5", "32n");
+                } else if (type === 'win') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.12);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.24);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.36);
+                    triggerCelebrationConfetti();
+                }
+            } catch (e) {}
+        }
+
+        function triggerCelebrationConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#38BDF8', '#34D399', '#FACC15', '#F472B6']
+                });
+            }
+        }
+
+        function speakText(text) {
+            showToast(`🔊 "${text}"`);
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = message;
+            box.classList.remove('opacity-0', 'translate-y-[-10px]');
+            box.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-[-10px]');
+                box.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        let totalStars = 0;
+        function addStars(amount) {
+            totalStars += amount;
+            document.getElementById('total-stars').textContent = totalStars;
+            const badge = document.getElementById('star-badge');
+            badge.classList.add('scale-110');
+            setTimeout(() => badge.classList.remove('scale-110'), 300);
+        }
+
+        const completedGamesSet = new Set();
+        function markWorkbookGameComplete(gameLetter) {
+            if (!completedGamesSet.has(gameLetter)) {
+                completedGamesSet.add(gameLetter);
+                document.getElementById('wb-completed-count').textContent = completedGamesSet.size;
+                playSoundEffect('win');
+            }
+        }
+
+        // ==========================================
+        // 2. MAIN NAVIGATION & WORKBOOK SUB-TABS
+        // ==========================================
+        function switchTab(tabName) {
+            playSoundEffect('pop');
+            const sections = ['learn', 'vocab', 'workbook', 'quiz'];
+            sections.forEach(sec => document.getElementById(`section-${sec}`).classList.add('hidden'));
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+            sections.forEach(sec => {
+                const deskBtn = document.getElementById(`nav-desk-${sec}`);
+                deskBtn.className = `flex-1 py-2.5 px-3 rounded-2xl font-bold text-sm lg:text-base flex items-center justify-center gap-2 transition-all ${
+                    sec === tabName
+                    ? 'shadow-md bg-sky-500 text-white scale-105'
+                    : 'bg-white hover:bg-sky-50 text-slate-600 border-2 border-slate-100'
+                }`;
+
+                const mobBtn = document.getElementById(`nav-mob-${sec}`);
+                mobBtn.className = `flex flex-col items-center p-1.5 rounded-xl w-1/4 transition-all ${
+                    sec === tabName ? 'text-sky-600 bg-sky-100 font-bold' : 'text-slate-500 font-semibold'
+                }`;
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchWorkbookGame(letter) {
+            playSoundEffect('pop');
+            ['A', 'B', 'C', 'D', 'E'].forEach(g => {
+                document.getElementById(`wb-game-${g}`).classList.add('hidden');
+                const btn = document.getElementById(`wb-btn-${g}`);
+                btn.className = `wb-nav-btn ${g === 'E' ? 'col-span-2 sm:col-span-1' : ''} p-3 rounded-2xl font-bold text-sm border-2 transition flex flex-col items-center ${
+                    g === letter
+                    ? 'border-sky-500 bg-sky-500 text-white shadow-sm'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50'
+                }`;
+            });
+            document.getElementById(`wb-game-${letter}`).classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 3. LEARN & EXPLORE CONTENT
+        // ==========================================
+        const lightSourcesData = {
+            natural: [
+                { emoji: '☀️', en: 'The Sun', desc: 'Main natural source of light' },
+                { emoji: '⭐', en: 'Stars', desc: 'Shining lights in the night sky' },
+                { emoji: '⚡', en: 'Lightning', desc: 'Bright flash during a storm' },
+                { emoji: '✨', en: 'Fireflies', desc: 'Insects that glow at night' }
+            ],
+            artificial: [
+                { emoji: '🕯️', en: 'Lighted candles', desc: 'Burning wick gives light' },
+                { emoji: '🔥', en: 'Campfires', desc: 'Outdoor fire built by people' },
+                { emoji: '💡', en: 'Glowing electric bulbs', desc: 'Powered by electricity' },
+                { emoji: '🚦', en: 'Traffic lights', desc: 'Lights guiding cars on roads' }
+            ],
+            nonLuminous: [
+                { emoji: '🌙', en: 'The Moon', desc: 'Reflects sunlight' },
+                { emoji: '🍎', en: 'Food', desc: 'Needs light to be seen' },
+                { emoji: '✏️', en: 'Pencils', desc: 'No light of its own' }
+            ]
+        };
+
+        function renderLearnCards() {
+            const makeCard = (item, border, badge) => `
+                <div onclick="speakText('${item.en}')" class="cursor-pointer bg-white rounded-2xl p-3.5 border-2 ${border} shadow-sm hover:shadow-md transition transform hover:-translate-y-1 text-center">
+                    <div class="text-4xl mb-1.5">${item.emoji}</div>
+                    <div class="font-bold text-slate-800 text-sm sm:text-base">${item.en}</div>
+                    <p class="text-xs text-slate-500 mt-1">${item.desc}</p>
+                    <span class="inline-block mt-2 text-[11px] font-bold ${badge} px-2 py-0.5 rounded-full">🔊 Listen</span>
+                </div>
+            `;
+            document.getElementById('natural-cards').innerHTML = lightSourcesData.natural.map(i => makeCard(i, 'border-emerald-200', 'bg-emerald-100 text-emerald-800')).join('');
+            document.getElementById('artificial-cards').innerHTML = lightSourcesData.artificial.map(i => makeCard(i, 'border-sky-200', 'bg-sky-100 text-sky-800')).join('');
+            document.getElementById('nonluminous-cards').innerHTML = lightSourcesData.nonLuminous.map(i => makeCard(i, 'border-slate-200', 'bg-slate-200 text-slate-700')).join('');
+        }
+
+        let currentSimMode = 'all-directions';
+        let isSimLightOn = true;
+
+        function setSimMode(mode) {
+            playSoundEffect('pop');
+            currentSimMode = mode;
+            isSimLightOn = true;
+            document.querySelectorAll('.sim-mode-btn').forEach(btn => {
+                btn.className = 'sim-mode-btn p-3 rounded-2xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-sky-50 transition';
+            });
+            const map = { 'all-directions': 'sim-btn-all', 'luminous': 'sim-btn-lum', 'reflection': 'sim-btn-ref' };
+            document.getElementById(map[mode]).className = 'sim-mode-btn p-3 rounded-2xl font-bold text-sm border-2 border-sky-400 bg-sky-100 text-sky-900 shadow-sm transition';
+
+            ['svg-scene-all', 'svg-scene-lum', 'svg-scene-ref'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            if (mode === 'all-directions') {
+                document.getElementById('svg-scene-all').classList.remove('hidden');
+                document.getElementById('sim-title').textContent = 'Experiment 1: Light travels in a straight line in all directions';
+            } else if (mode === 'luminous') {
+                document.getElementById('svg-scene-lum').classList.remove('hidden');
+                document.getElementById('sim-title').textContent = 'Experiment 2: Seeing a luminous object';
+            } else {
+                document.getElementById('svg-scene-ref').classList.remove('hidden');
+                document.getElementById('sim-title').textContent = 'Experiment 3: Reflected light from a non-luminous object';
+            }
+            updateSimVisuals();
+        }
+
+        function toggleSimLight() {
+            playSoundEffect('pop');
+            isSimLightOn = !isSimLightOn;
+            updateSimVisuals();
+        }
+
+        function updateSimVisuals() {
+            const stage = document.getElementById('sim-stage');
+            const btnText = document.getElementById('sim-power-text');
+            const desc = document.getElementById('sim-desc');
+
+            if (isSimLightOn) {
+                stage.style.backgroundColor = '#1e293b';
+                btnText.textContent = 'Turn Light OFF';
+                document.getElementById('rays-all').style.opacity = '1';
+                document.getElementById('flame-all').style.opacity = '1';
+                document.getElementById('rays-lum').style.opacity = '1';
+                document.getElementById('flame-lum').style.opacity = '1';
+                document.getElementById('nerve-lum').style.opacity = '1';
+                document.getElementById('thought-lum').style.opacity = '1';
+                document.getElementById('rays-ref').style.opacity = '1';
+                document.getElementById('bulb-circle').setAttribute('fill', '#FDE047');
+
+                if (currentSimMode === 'all-directions') desc.innerHTML = 'Light from the candle travels in a <span class="text-amber-300 font-bold">straight line in all directions</span>!';
+                else if (currentSimMode === 'luminous') desc.innerHTML = 'Light enters our <span class="text-sky-300 font-bold">eyes</span>, which send image information to the <span class="text-pink-300 font-bold">brain</span> to interpret!';
+                else desc.innerHTML = 'Light hits the book and is <span class="text-emerald-300 font-bold">reflected</span> into our eyes so we can see it!';
+            } else {
+                stage.style.backgroundColor = '#020617';
+                btnText.textContent = 'Turn Light ON';
+                document.getElementById('rays-all').style.opacity = '0';
+                document.getElementById('flame-all').style.opacity = '0.1';
+                document.getElementById('rays-lum').style.opacity = '0';
+                document.getElementById('flame-lum').style.opacity = '0.1';
+                document.getElementById('nerve-lum').style.opacity = '0';
+                document.getElementById('thought-lum').style.opacity = '0.15';
+                document.getElementById('rays-ref').style.opacity = '0';
+                document.getElementById('bulb-circle').setAttribute('fill', '#475569');
+                desc.innerHTML = '🌑 <span class="text-slate-300 font-bold">It is dark!</span> There is no light to enter our eyes, so we cannot see anything.';
+            }
+        }
+
+        const eyeCareItems = [
+            { emojiOff: '🌞😵', emojiOn: '😎🛡️', title: 'Do not look directly at the Sun', desc: 'Staring directly at the Sun causes eye damage. Wear sunglasses to protect your eyes.', btnOff: '🕶️ Wear Sunglasses', btnOn: '✅ Sunglasses ON! (+1 ⭐)', active: false, rewarded: false },
+            { emojiOff: '📖🌑', emojiOn: '🛋️💡', title: 'Use lamps when reading', desc: 'Use lamps to improve brightness so you can read comfortably.', btnOff: '💡 Turn ON Lamp', btnOn: '✅ Lamp ON! (+1 ⭐)', active: false, rewarded: false },
+            { emojiOff: '📺⬛', emojiOn: '📺✨', title: 'Do not watch TV in the dark', desc: 'Watching television in the dark causes eye strain. Watch in proper brightness.', btnOff: '🔆 Turn ON Room Light', btnOn: '✅ Proper Brightness! (+1 ⭐)', active: false, rewarded: false },
+            { emojiOff: '📱🔦', emojiOn: '📱🌤️', title: 'Match screen & room brightness', desc: 'Make sure the surrounding area is as bright as the screen of your digital device.', btnOff: '⚖️ Balance Brightness', btnOn: '✅ Balanced! (+1 ⭐)', active: false, rewarded: false }
+        ];
+
+        function renderEyeCare() {
+            document.getElementById('eye-care-grid').innerHTML = eyeCareItems.map((item, idx) => `
+                <div class="p-4 rounded-3xl border-2 transition-all ${item.active ? 'bg-emerald-50 border-emerald-400 shadow-sm' : 'bg-slate-50 border-slate-200'} flex items-start gap-3.5">
+                    <div class="text-3xl p-2.5 rounded-2xl ${item.active ? 'bg-amber-100' : 'bg-white'} shadow-sm">${item.active ? item.emojiOn : item.emojiOff}</div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-base text-slate-800">${item.title}</h4>
+                            <button onclick="speakText('${item.title}. ${item.desc}')" class="text-sky-600 text-base">🔊</button>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">${item.desc}</p>
+                        <button onclick="toggleEyeCare(${idx})" class="mt-2.5 px-4 py-1.5 rounded-full font-bold text-xs sm:text-sm shadow-sm ${item.active ? 'bg-emerald-500 text-white' : 'bg-sky-500 hover:bg-sky-600 text-white'}">
+                            ${item.active ? item.btnOn : item.btnOff}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('eye-care-count').textContent = eyeCareItems.filter(i => i.active).length;
+        }
+
+        function toggleEyeCare(idx) {
+            const item = eyeCareItems[idx];
+            item.active = !item.active;
+            if (item.active) {
+                playSoundEffect('correct');
+                if (!item.rewarded) {
+                    item.rewarded = true;
+                    addStars(1);
+                }
+            } else {
+                playSoundEffect('pop');
+            }
+            renderEyeCare();
+        }
+
+        // ==========================================
+        // 4. VOCABULARY CARDS
+        // ==========================================
+        const vocabList = [
+            { word: 'Light', emoji: '💡', def: 'A form of energy that enables us to see the things around us.', ex: 'Light helps us see objects.' },
+            { word: 'Light source', emoji: '🔦', def: 'An object that produces its own light.', ex: 'A flashlight is a light source.' },
+            { word: 'Luminous', emoji: '☀️', def: 'Objects that give off their own light.', ex: 'The Sun is a luminous object.' },
+            { word: 'Non-luminous', emoji: '🪨', def: 'Objects that do NOT produce their own light.', ex: 'A rock is non-luminous.' },
+            { word: 'Natural', emoji: '🌿', def: 'Found in nature and not made by people.', ex: 'Fireflies are natural light sources.' },
+            { word: 'Artificial', emoji: '🎆', def: 'Made by humans rather than occurring naturally.', ex: 'Fireworks are artificial light sources.' },
+            { word: 'Reflected', emoji: '🪞', def: 'When light bounces off an object and enters our eyes.', ex: 'Light is reflected from the book.' },
+            { word: 'Eye strain', emoji: '😵', def: 'Tired or sore eyes from watching TV in the dark.', ex: 'Watching TV in the dark causes eye strain.' }
+        ];
+
+        function renderVocabCards() {
+            document.getElementById('vocab-grid').innerHTML = vocabList.map((v, i) => `
+                <div onclick="flipCard(${i})" class="perspective-1000 h-60 cursor-pointer">
+                    <div id="flashcard-${i}" class="relative w-full h-full transform-style-3d">
+                        <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-sky-50 to-emerald-50 rounded-3xl p-4 border-2 border-sky-200 shadow-sm flex flex-col items-center justify-between text-center">
+                            <div class="w-full flex justify-between items-center">
+                                <span class="text-xs font-bold text-sky-700 bg-white px-2.5 py-0.5 rounded-full">#${i + 1}</span>
+                                <button onclick="event.stopPropagation(); speakText('${v.word}')" class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center shadow">🔊</button>
+                            </div>
+                            <div>
+                                <div class="text-5xl mb-2">${v.emoji}</div>
+                                <h3 class="text-xl font-extrabold text-slate-800">${v.word}</h3>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-700">👆 Tap to flip</span>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-emerald-100 to-sky-100 rounded-3xl p-4 border-2 border-emerald-300 shadow-md flex flex-col items-center justify-between text-center">
+                            <span class="text-xs font-extrabold text-emerald-800 bg-white px-3 py-0.5 rounded-full">${v.word}</span>
+                            <div class="space-y-1.5 my-auto">
+                                <p class="text-sm font-bold text-slate-800">${v.def}</p>
+                                <p class="text-xs text-emerald-900 italic bg-white/80 px-2.5 py-1.5 rounded-xl">"${v.ex}"</p>
+                            </div>
+                            <span class="text-xs font-bold text-sky-700">🔄 Tap to flip back</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipCard(i) {
+            playSoundEffect('pop');
+            const card = document.getElementById(`flashcard-${i}`);
+            card.classList.toggle('rotate-y-180');
+            speakText(card.classList.contains('rotate-y-180') ? vocabList[i].def : vocabList[i].word);
+        }
+
+        // ==========================================
+        // 5. WORKBOOK GAME A: TICK (✓) THE SOURCES OF LIGHT
+        // ==========================================
+        const gameAItems = [
+            {
+                id: 'a1',
+                name: 'Flashlight (Torch)',
+                isSource: true,
+                explain: 'Yes! A switched-on flashlight produces its own light.',
+                svg: `<svg viewBox="0 0 120 90" class="w-28 h-20 mx-auto">
+                        <rect x="20" y="34" width="46" height="22" rx="4" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+                        <polygon points="66,34 82,26 82,64 66,56" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+                        <rect x="35" y="30" width="12" height="4" rx="2" fill="#0F172A"/>
+                        <line x1="88" y1="32" x2="106" y2="22" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="90" y1="45" x2="110" y2="45" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="88" y1="58" x2="106" y2="68" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                id: 'a2',
+                name: 'School Bag',
+                isSource: false,
+                explain: 'No! A school bag is a non-luminous object. It does not produce light.',
+                svg: `<svg viewBox="0 0 120 90" class="w-28 h-20 mx-auto">
+                        <rect x="32" y="26" width="56" height="46" rx="10" fill="#FB7185" stroke="#E11D48" stroke-width="2"/>
+                        <path d="M32 42 Q60 54 88 42" fill="none" stroke="#FFE4E6" stroke-width="3"/>
+                        <rect x="44" y="45" width="8" height="14" rx="2" fill="#FDE047"/>
+                        <rect x="68" y="45" width="8" height="14" rx="2" fill="#FDE047"/>
+                        <path d="M46 26 Q60 12 74 26" fill="none" stroke="#E11D48" stroke-width="4" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                id: 'a3',
+                name: 'Television (Turned On)',
+                isSource: true,
+                explain: 'Yes! A glowing television screen gives off light.',
+                svg: `<svg viewBox="0 0 120 90" class="w-28 h-20 mx-auto">
+                        <rect x="26" y="18" width="68" height="48" rx="8" fill="#334155"/>
+                        <rect x="33" y="24" width="54" height="34" rx="4" fill="#BAE6FD"/>
+                        <circle cx="52" cy="41" r="8" fill="#94A3B8"/>
+                        <circle cx="70" cy="44" r="5" fill="#94A3B8"/>
+                        <rect x="48" y="66" width="24" height="6" fill="#64748B"/>
+                        <rect x="38" y="72" width="44" height="5" rx="2" fill="#334155"/>
+                      </svg>`
+            },
+            {
+                id: 'a4',
+                name: 'Coconut Tree',
+                isSource: false,
+                explain: 'No! A tree does not produce its own light.',
+                svg: `<svg viewBox="0 0 120 90" class="w-28 h-20 mx-auto">
+                        <rect x="55" y="36" width="10" height="44" rx="3" fill="#B45309"/>
+                        <path d="M60 36 Q32 22 24 38" fill="none" stroke="#10B981" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M60 36 Q88 22 96 38" fill="none" stroke="#10B981" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M60 34 Q38 12 30 22" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M60 34 Q82 12 90 22" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="54" cy="40" r="4" fill="#78350F"/>
+                        <circle cx="66" cy="40" r="4" fill="#78350F"/>
+                      </svg>`
+            },
+            {
+                id: 'a5',
+                name: 'The Sun',
+                isSource: true,
+                explain: 'Yes! The Sun is our biggest natural light source.',
+                svg: `<svg viewBox="0 0 120 90" class="w-28 h-20 mx-auto">
+                        <circle cx="60" cy="45" r="20" fill="#FACC15" stroke="#F59E0B" stroke-width="2"/>
+                        <line x1="60" y1="12" x2="60" y2="20" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="60" y1="70" x2="60" y2="78" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="27" y1="45" x2="35" y2="45" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="85" y1="45" x2="93" y2="45" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="37" y1="22" x2="43" y2="28" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="77" y1="62" x2="83" y2="68" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="83" y1="22" x2="77" y2="28" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="43" y1="62" x2="37" y2="68" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                id: 'a6',
+                name: 'Car Tire',
+                isSource: false,
+                explain: 'No! A rubber tire is a non-luminous object.',
+                svg: `<svg viewBox="0 0 120 90" class="w-28 h-20 mx-auto">
+                        <circle cx="60" cy="45" r="28" fill="#1E293B"/>
+                        <circle cx="60" cy="45" r="14" fill="#CBD5E1"/>
+                        <circle cx="60" cy="45" r="5" fill="#64748B"/>
+                      </svg>`
+            }
+        ];
+
+        let gameAState = {};
+
+        function resetGameA() {
+            gameAState = {};
+            document.getElementById('game-a-complete').classList.add('hidden');
+            renderGameA();
+        }
+
+        function renderGameA() {
+            document.getElementById('game-a-grid').innerHTML = gameAItems.map(item => {
+                const status = gameAState[item.id]; // undefined | 'correct'
+                return `
+                    <div id="card-${item.id}" class="rounded-3xl p-4 border-3 transition-all ${
+                        status === 'correct'
+                        ? (item.isSource ? 'bg-emerald-50 border-emerald-400' : 'bg-sky-50 border-sky-300')
+                        : 'bg-slate-50/60 border-slate-200'
+                    } flex flex-col justify-between text-center relative">
+                        
+                        <!-- Workbook Circle Badge Top-Right -->
+                        <div class="absolute top-3 right-3 w-10 h-10 rounded-full border-2 flex items-center justify-center font-extrabold text-xl ${
+                            status === 'correct'
+                            ? (item.isSource ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600')
+                            : 'bg-white border-slate-300 text-slate-300'
+                        }">
+                            ${status === 'correct' ? (item.isSource ? '✓' : '✗') : '?'}
+                        </div>
+
+                        <div class="pt-2">
+                            ${item.svg}
+                            <h4 class="font-bold text-slate-800 text-base mt-2">${item.name}</h4>
+                        </div>
+
+                        ${status === 'correct' ? `
+                            <div class="mt-3 p-2.5 rounded-2xl bg-white/90 text-xs font-bold ${item.isSource ? 'text-emerald-700' : 'text-sky-700'} pop-in">
+                                ${item.explain}
+                            </div>
+                        ` : `
+                            <div class="mt-3 grid grid-cols-2 gap-2">
+                                <button onclick="answerGameA('${item.id}', true)" class="py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-95">
+                                    ✓ Light Source
+                                </button>
+                                <button onclick="answerGameA('${item.id}', false)" class="py-2 px-2 rounded-xl bg-rose-400 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-95">
+                                    ✗ Not a Source
+                                </button>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerGameA(id, userChoice) {
+            const item = gameAItems.find(i => i.id === id);
+            if (!item || gameAState[id] === 'correct') return;
+
+            if (userChoice === item.isSource) {
+                playSoundEffect('correct');
+                gameAState[id] = 'correct';
+                addStars(1);
+                showToast(`🎉 Correct! ${item.name} (+1 ⭐)`);
+                renderGameA();
+
+                if (Object.keys(gameAState).length === gameAItems.length) {
+                    document.getElementById('game-a-complete').classList.remove('hidden');
+                    markWorkbookGameComplete('A');
+                }
+            } else {
+                playSoundEffect('wrong');
+                const card = document.getElementById(`card-${id}`);
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 400);
+                showToast(`🤔 Try again! Does "${item.name}" make its own light?`);
+            }
+        }
+
+        // ==========================================
+        // 6. WORKBOOK GAME B: CARDBOARD HOLES EXPERIMENT
+        // ==========================================
+        function setCardboardState(state) {
+            playSoundEffect('pop');
+            const b2 = document.getElementById('cb-board-2');
+            const b3 = document.getElementById('cb-board-3');
+            const ray = document.getElementById('cb-light-ray');
+            const msg = document.getElementById('cb-status-msg');
+
+            ['aligned', 'middle', 'nearest'].forEach(k => {
+                document.getElementById(`cb-btn-${k}`).className = 'px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-700 text-white hover:bg-slate-600';
+            });
+
+            if (state === 'aligned') {
+                document.getElementById('cb-btn-aligned').className = 'px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-400 text-slate-900 shadow';
+                b2.setAttribute('transform', 'translate(280, 55)');
+                b3.setAttribute('transform', 'translate(385, 55)');
+                ray.setAttribute('x2', '88');
+                msg.className = 'text-center bg-slate-800 text-emerald-300 font-bold text-sm sm:text-base p-3 rounded-2xl';
+                msg.textContent = '✅ All holes are aligned! Light travels in a straight line to Li’s eye, so Li CAN see the lighted candle!';
+            } else if (state === 'shift-middle') {
+                document.getElementById('cb-btn-middle').className = 'px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-amber-400 text-slate-900 shadow';
+                b2.setAttribute('transform', 'translate(280, 28)');
+                b3.setAttribute('transform', 'translate(385, 55)');
+                ray.setAttribute('x2', '280');
+                msg.className = 'text-center bg-slate-800 text-rose-300 font-bold text-sm sm:text-base p-3 rounded-2xl';
+                msg.textContent = '❌ Middle cardboard is shifted! Light travels in a straight line and gets blocked. Li CANNOT see the candle!';
+            } else if (state === 'shift-nearest') {
+                document.getElementById('cb-btn-nearest').className = 'px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-amber-400 text-slate-900 shadow';
+                b2.setAttribute('transform', 'translate(280, 55)');
+                b3.setAttribute('transform', 'translate(385, 28)');
+                ray.setAttribute('x2', '385');
+                msg.className = 'text-center bg-slate-800 text-rose-300 font-bold text-sm sm:text-base p-3 rounded-2xl';
+                msg.textContent = '❌ Nearest cardboard to the candle is shifted! Light is blocked right away. Li CANNOT see the candle!';
+            }
+        }
+
+        const gameBStatements = [
+            {
+                id: 'b1',
+                text: '1. Li can see the light through the holes because light travels in a straight line.',
+                isCorrect: true,
+                explain: 'Tick (✓)! Light travels in a straight line through the aligned holes into Li’s eye.'
+            },
+            {
+                id: 'b2',
+                text: '2. If one of the cardboard is shifted to one side, Li can still see the lighted candle.',
+                isCorrect: false,
+                explain: 'Cross (✗)! Light cannot bend around a shifted cardboard, so Li cannot see the candle.'
+            },
+            {
+                id: 'b3',
+                text: '3. If the cardboard nearest to the candle is shifted, Li cannot see the lighted candle.',
+                isCorrect: true,
+                explain: 'Tick (✓)! Shifting the cardboard nearest to the candle blocks the straight path of light.'
+            }
+        ];
+
+        let gameBState = {};
+
+        function resetGameB() {
+            gameBState = {};
+            setCardboardState('aligned');
+            document.getElementById('game-b-complete').classList.add('hidden');
+            renderGameB();
+        }
+
+        function renderGameB() {
+            document.getElementById('game-b-statements').innerHTML = gameBStatements.map(st => {
+                const done = gameBState[st.id];
+                return `
+                    <div id="row-${st.id}" class="p-4 rounded-2xl border-2 transition ${done ? 'bg-emerald-50/80 border-emerald-300' : 'bg-slate-50 border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <p class="font-bold text-slate-800 text-base">${st.text}</p>
+                            ${done ? `<p class="text-xs sm:text-sm font-bold text-emerald-700 mt-1 pop-in">${st.explain}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${done ? `
+                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-extrabold text-white shadow ${st.isCorrect ? 'bg-emerald-500' : 'bg-rose-500'}">
+                                    ${st.isCorrect ? '✓' : '✗'}
+                                </div>
+                            ` : `
+                                <button onclick="answerGameB('${st.id}', true)" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-sm">
+                                    ✓ Tick
+                                </button>
+                                <button onclick="answerGameB('${st.id}', false)" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-base shadow-sm">
+                                    ✗ Cross
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerGameB(id, choice) {
+            const st = gameBStatements.find(s => s.id === id);
+            if (!st || gameBState[id]) return;
+
+            if (choice === st.isCorrect) {
+                playSoundEffect('correct');
+                gameBState[id] = true;
+                addStars(1);
+                showToast('🎉 Spot on! +1 ⭐');
+                renderGameB();
+
+                if (Object.keys(gameBState).length === gameBStatements.length) {
+                    document.getElementById('game-b-complete').classList.remove('hidden');
+                    markWorkbookGameComplete('B');
+                }
+            } else {
+                playSoundEffect('wrong');
+                const row = document.getElementById(`row-${id}`);
+                row.classList.add('animate-shake');
+                setTimeout(() => row.classList.remove('animate-shake'), 400);
+                showToast('🤔 Test the buttons on the diagram above and try again!');
+            }
+        }
+
+        // ==========================================
+        // 7. WORKBOOK GAME C: CIRCLE THE CORRECT WORDS
+        // ==========================================
+        const gameCData = [
+            {
+                num: 1,
+                illustration: `<svg viewBox="0 0 110 90" class="w-24 h-20 mx-auto">
+                    <rect width="110" height="90" rx="14" fill="#0F172A"/>
+                    <circle cx="40" cy="35" r="3" fill="#FACC15"/>
+                    <line x1="40" y1="35" x2="22" y2="20" stroke="#F472B6" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="40" y1="35" x2="58" y2="20" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="40" y1="35" x2="20" y2="48" stroke="#34D399" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="40" y1="35" x2="60" y2="48" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="40" y1="35" x2="40" y2="14" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="78" cy="42" r="3" fill="#38BDF8"/>
+                    <line x1="78" y1="42" x2="64" y2="28" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="78" y1="42" x2="94" y2="28" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="78" y1="42" x2="94" y2="54" stroke="#F472B6" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="78" y1="42" x2="64" y2="56" stroke="#34D399" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`,
+                parts: [
+                    '1. Fireworks are ',
+                    { id: 'c1_1', opts: ['natural', 'artificial'], ans: 'artificial' },
+                    ' light sources. The light from fireworks travels in a ',
+                    { id: 'c1_2', opts: ['straight', 'curved'], ans: 'straight' },
+                    ' line in ',
+                    { id: 'c1_3', opts: ['all', 'upward'], ans: 'all' },
+                    ' directions. We can see the fireworks in the night sky anywhere we are, as long as we are not too far away from it and our view is not ',
+                    { id: 'c1_4', opts: ['blocked', 'opened'], ans: 'blocked' },
+                    '.'
+                ]
+            },
+            {
+                num: 2,
+                illustration: `<svg viewBox="0 0 110 90" class="w-24 h-20 mx-auto">
+                    <rect width="110" height="90" rx="14" fill="#1E293B"/>
+                    <polygon points="48,46 8,32 8,64" fill="#FEF08A" opacity="0.85"/>
+                    <rect x="46" y="32" width="52" height="26" rx="6" fill="#38BDF8"/>
+                    <rect x="52" y="37" width="14" height="10" rx="2" fill="#E0F2FE"/>
+                    <rect x="70" y="37" width="22" height="10" rx="2" fill="#E0F2FE"/>
+                    <circle cx="58" cy="60" r="7" fill="#0F172A" stroke="#CBD5E1" stroke-width="2"/>
+                    <circle cx="86" cy="60" r="7" fill="#0F172A" stroke="#CBD5E1" stroke-width="2"/>
+                </svg>`,
+                parts: [
+                    '2. We can see a beam of ',
+                    { id: 'c2_1', opts: ['light', 'darkness'], ans: 'light' },
+                    ' from the van at night. The beam of light shows that light travels in a ',
+                    { id: 'c2_2', opts: ['curvy', 'straight'], ans: 'straight' },
+                    ' line.'
+                ]
+            },
+            {
+                num: 3,
+                illustration: `<svg viewBox="0 0 110 90" class="w-24 h-20 mx-auto">
+                    <rect width="110" height="90" rx="14" fill="#F0FDF4"/>
+                    <line x1="16" y1="68" x2="42" y2="60" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="42" y1="68" x2="16" y2="60" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M29 36 Q41 50 29 60 Q17 50 29 36 Z" fill="#F97316"/>
+                    <line x1="38" y1="48" x2="72" y2="48" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4 3"/>
+                    <circle cx="84" cy="48" r="14" fill="#FDBA74"/>
+                    <ellipse cx="86" cy="42" rx="8" ry="6" fill="#F472B6"/>
+                    <circle cx="74" cy="48" r="3" fill="#FFFFFF"/>
+                </svg>`,
+                parts: [
+                    '3. We can see the campfire because its light ',
+                    { id: 'c3_1', opts: ['enters', 'blocks'], ans: 'enters' },
+                    ' our eyes. Our eyes send the image of the campfire to the ',
+                    { id: 'c3_2', opts: ['hair', 'brain'], ans: 'brain' },
+                    ' and the ',
+                    { id: 'c3_3', opts: ['brain', 'ear'], ans: 'brain' },
+                    ' interprets what we see.'
+                ]
+            }
+        ];
+
+        let gameCState = {};
+
+        function resetGameC() {
+            gameCState = {};
+            document.getElementById('game-c-score').textContent = '0';
+            document.getElementById('game-c-complete').classList.add('hidden');
+            renderGameC();
+        }
+
+        function renderGameC() {
+            document.getElementById('game-c-container').innerHTML = gameCData.map(block => {
+                const htmlParts = block.parts.map(p => {
+                    if (typeof p === 'string') return `<span>${p}</span>`;
+                    const solved = gameCState[p.id];
+                    return `<span class="inline-flex items-center gap-1 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-xl mx-0.5 my-0.5">
+                        (${p.opts.map((opt, i) => {
+                            const isAns = opt === p.ans;
+                            if (solved) {
+                                return isAns
+                                    ? `<span class="px-2.5 py-0.5 rounded-full border-3 border-emerald-500 bg-emerald-100 text-emerald-900 font-extrabold">${opt}</span>`
+                                    : `<span class="text-slate-400 line-through text-sm">${opt}</span>`;
+                            }
+                            return `<button id="btn-${p.id}-${i}" onclick="pickWordC('${p.id}', '${opt}', '${p.ans}', ${i})" class="px-2 py-0.5 rounded-lg hover:bg-sky-200 font-bold text-sky-800 transition">${opt}</button>`;
+                        }).join(' / ')})
+                    </span>`;
+                }).join('');
+
+                return `
+                    <div class="p-4 sm:p-5 rounded-3xl bg-slate-50/70 border-2 border-slate-200 flex flex-col sm:flex-row items-center gap-4">
+                        <div class="shrink-0">${block.illustration}</div>
+                        <div class="text-base sm:text-lg leading-loose text-slate-800 font-medium">${htmlParts}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function pickWordC(id, picked, ans, idx) {
+            if (gameCState[id]) return;
+            if (picked === ans) {
+                playSoundEffect('correct');
+                gameCState[id] = true;
+                addStars(1);
+                const count = Object.keys(gameCState).length;
+                document.getElementById('game-c-score').textContent = count;
+                renderGameC();
+                if (count === 9) {
+                    document.getElementById('game-c-complete').classList.remove('hidden');
+                    markWorkbookGameComplete('C');
+                }
+            } else {
+                playSoundEffect('wrong');
+                const btn = document.getElementById(`btn-${id}-${idx}`);
+                if (btn) {
+                    btn.classList.add('animate-shake', 'bg-rose-200', 'text-rose-800');
+                    setTimeout(() => btn.classList.remove('animate-shake', 'bg-rose-200', 'text-rose-800'), 400);
+                }
+                showToast('🤔 Not quite! Try the other word in the brackets.');
+            }
+        }
+
+        // ==========================================
+        // 8. WORKBOOK GAME D: UNDERLINE THE CORRECT WORDS
+        // ==========================================
+        const gameDData = [
+            {
+                num: 1,
+                illustration: `<svg viewBox="0 0 110 90" class="w-24 h-20 mx-auto">
+                    <rect width="110" height="90" rx="14" fill="#F0F9FF"/>
+                    <circle cx="24" cy="24" r="10" fill="#FACC15"/>
+                    <ellipse cx="55" cy="66" rx="18" ry="12" fill="#94A3B8"/>
+                    <circle cx="88" cy="26" r="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+                    <circle cx="88" cy="26" r="3" fill="#0284C7"/>
+                    <line x1="30" y1="33" x2="52" y2="58" stroke="#F59E0B" stroke-width="2"/>
+                    <line x1="58" y1="58" x2="82" y2="33" stroke="#10B981" stroke-width="2"/>
+                </svg>`,
+                parts: [
+                    '1. A rock is a ',
+                    { id: 'd1_1', opts: ['artificial luminous', 'non-luminous'], ans: 'non-luminous' },
+                    ' object. A light bulb is a ',
+                    { id: 'd1_2', opts: ['light source', 'main source'], ans: 'light source' },
+                    '. When the light from the light bulb hits the rock, the light is ',
+                    { id: 'd1_3', opts: ['blocked', 'reflected'], ans: 'reflected' },
+                    ' from the rock and enters our eyes. Therefore, we can see the rock.'
+                ]
+            },
+            {
+                num: 2,
+                illustration: `<svg viewBox="0 0 110 90" class="w-24 h-20 mx-auto">
+                    <rect width="110" height="90" rx="14" fill="#0F172A"/>
+                    <text x="55" y="50" text-anchor="middle" fill="#475569" font-size="13" font-weight="bold">Pitch Dark</text>
+                </svg>`,
+                parts: [
+                    '2. We ',
+                    { id: 'd2_1', opts: ['can', 'cannot'], ans: 'cannot' },
+                    ' see anything in the dark. There is no ',
+                    { id: 'd2_2', opts: ['light', 'object'], ans: 'light' },
+                    ' to enter our eyes.'
+                ]
+            },
+            {
+                num: 3,
+                illustration: `<svg viewBox="0 0 110 90" class="w-24 h-20 mx-auto">
+                    <rect width="110" height="90" rx="14" fill="#FEFCE8"/>
+                    <circle cx="84" cy="22" r="11" fill="#FACC15"/>
+                    <circle cx="48" cy="42" r="10" fill="#FDBA74"/>
+                    <path d="M36 54 L60 54 L64 78 L32 78 Z" fill="#38BDF8"/>
+                </svg>`,
+                parts: [
+                    '3. During daytime, the ',
+                    { id: 'd3_1', opts: ['Sun', 'Moon'], ans: 'Sun' },
+                    ' gives out light. The light hits the objects around us and is ',
+                    { id: 'd3_2', opts: ['blocked', 'reflected'], ans: 'reflected' },
+                    ' into our eyes. That is why we can see the objects around us when the Sun is shining.'
+                ]
+            },
+            {
+                num: 4,
+                illustration: `<svg viewBox="0 0 110 90" class="w-24 h-20 mx-auto">
+                    <rect width="110" height="90" rx="14" fill="#1E293B"/>
+                    <polygon points="35,85 75,85 62,48 48,48" fill="#475569"/>
+                    <line x1="25" y1="85" x2="25" y2="32" stroke="#94A3B8" stroke-width="3"/>
+                    <circle cx="30" cy="32" r="5" fill="#FDE047"/>
+                    <line x1="85" y1="85" x2="85" y2="32" stroke="#94A3B8" stroke-width="3"/>
+                    <circle cx="80" cy="32" r="5" fill="#FDE047"/>
+                </svg>`,
+                parts: [
+                    '4. At night, street lamps are the ',
+                    { id: 'd4_1', opts: ['dark objects', 'light sources'], ans: 'light sources' },
+                    '. The light from street lamps hits the road. The light is ',
+                    { id: 'd4_2', opts: ['reflected', 'blocked'], ans: 'reflected' },
+                    ' and enters our eyes. Therefore, we can see the road at night.'
+                ]
+            }
+        ];
+
+        let gameDState = {};
+
+        function resetGameD() {
+            gameDState = {};
+            document.getElementById('game-d-score').textContent = '0';
+            document.getElementById('game-d-complete').classList.add('hidden');
+            renderGameD();
+        }
+
+        function renderGameD() {
+            document.getElementById('game-d-container').innerHTML = gameDData.map(block => {
+                const htmlParts = block.parts.map(p => {
+                    if (typeof p === 'string') return `<span>${p}</span>`;
+                    const solved = gameDState[p.id];
+                    return `<span class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-xl mx-0.5 my-0.5">
+                        (${p.opts.map((opt, i) => {
+                            const isAns = opt === p.ans;
+                            if (solved) {
+                                return isAns
+                                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-extrabold underline decoration-emerald-500 decoration-4 underline-offset-4">${opt}</span>`
+                                    : `<span class="text-slate-400 line-through text-sm">${opt}</span>`;
+                            }
+                            return `<button id="btn-${p.id}-${i}" onclick="pickWordD('${p.id}', '${opt}', '${p.ans}', ${i})" class="px-2 py-0.5 rounded-lg hover:bg-emerald-200 font-bold text-emerald-800 transition">${opt}</button>`;
+                        }).join(' / ')})
+                    </span>`;
+                }).join('');
+
+                return `
+                    <div class="p-4 sm:p-5 rounded-3xl bg-slate-50/70 border-2 border-slate-200 flex flex-col sm:flex-row items-center gap-4">
+                        <div class="shrink-0">${block.illustration}</div>
+                        <div class="text-base sm:text-lg leading-loose text-slate-800 font-medium">${htmlParts}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function pickWordD(id, picked, ans, idx) {
+            if (gameDState[id]) return;
+            if (picked === ans) {
+                playSoundEffect('correct');
+                gameDState[id] = true;
+                addStars(1);
+                const count = Object.keys(gameDState).length;
+                document.getElementById('game-d-score').textContent = count;
+                renderGameD();
+                if (count === 9) {
+                    document.getElementById('game-d-complete').classList.remove('hidden');
+                    markWorkbookGameComplete('D');
+                }
+            } else {
+                playSoundEffect('wrong');
+                const btn = document.getElementById(`btn-${id}-${idx}`);
+                if (btn) {
+                    btn.classList.add('animate-shake', 'bg-rose-200', 'text-rose-800');
+                    setTimeout(() => btn.classList.remove('animate-shake', 'bg-rose-200', 'text-rose-800'), 400);
+                }
+                showToast('🤔 Try again! Think about how light reflects into our eyes.');
+            }
+        }
+
+        // ==========================================
+        // 9. WORKBOOK GAME E: CROSSWORD PUZZLE (EXACT INTERSECTIONS)
+        // ==========================================
+        // Grid Dimensions: 10 rows (0..9), 11 cols (0..10)
+        // 3 Down: BRIGHTNESS at col 7, rows 0..9 (B,R,I,G,H,T,N,E,S,S)
+        // 2 Across: DIRECTLY at row 1, cols 5..12 -> let's shift col indices by -2 so cols fit 0..10!
+        // Let's verify exact coordinates (10 rows x 11 cols: r=0..9, c=0..10):
+        // 4 Down: LAMPS -> col 0, rows 2..6: (2,0)=L, (3,0)=A, (4,0)=M [shaded], (5,0)=P, (6,0)=S
+        // 1 Across: SUNGLASSES -> row 6, cols 0..9:
+        //   (6,0)=S [intersects 4 Down S]
+        //   (6,1)=U
+        //   (6,2)=N
+        //   (6,3)=G [shaded]
+        //   (6,4)=L
+        //   (6,5)=A [intersects 5 Down A]
+        //   (6,6)=S
+        //   (6,7)=S [shaded]
+        //   (6,8)=E [intersects 3 Down E]
+        //   (6,9)=S
+        // 5 Down: DARK -> col 5, rows 5..8:
+        //   (5,5)=D
+        //   (6,5)=A [intersects 1 Across A]
+        //   (7,5)=R [shaded]
+        //   (8,5)=K
+        // 3 Down: BRIGHTNESS -> col 8, rows 0..9:
+        //   (0,8)=B
+        //   (1,8)=R [intersects 2 Across R]
+        //   (2,8)=I
+        //   (3,8)=G
+        //   (4,8)=H [shaded]
+        //   (5,8)=T
+        //   (6,8)=N -> WAIT! Check Exercise E image carefully!
+        //   Let's count letters of BRIGHTNESS (10 letters: B-R-I-G-H-T-N-E-S-S):
+        //   Index 0: B (row 0)
+        //   Index 1: R (row 1) -> intersects D-I-R-E-C-T-L-Y at R (index 2)!
+        //   Index 2: I (row 2)
+        //   Index 3: G (row 3)
+        //   Index 4: H (row 4, shaded in workbook!)
+        //   Index 5: T (row 5)
+        //   Index 6: N (row 6) -> Wait: in the workbook photo, 1 Across is S-U-N-G-L-A-S-S-E-S (10 boxes)!
+        //   Let's check row 6 in the photo:
+        //   Box 0 (col 0): S (under L-A-M-P)
+        //   Box 1 (col 1): u
+        //   Box 2 (col 2): n
+        //   Box 3 (col 3): g (shaded!)
+        //   Box 4 (col 4): l
+        //   Box 5 (col 5): a (under d, above r-k -> D-A-R-K!)
+        //   Box 6 (col 6): s
+        //   Box 7 (col 7): s (shaded!)
+        //   Box 8 (col 8): e (intersecting 3 Down!)
+        //   Box 9 (col 9): s
+        //   Aha! In the photo, 3 Down has 10 boxes from row 0 to row 9, and row 7 is 'e' (B-R-I-G-H-T-N-E-S-S: row 0=B, 1=R, 2=I, 3=G, 4=H, 5=T, 6=N, 7=E, 8=S, 9=S), while row 6 in the photo was 'n' or 'e' (the student wrote 'e' at row 6 and 'e' at row 8!). Let's align 1 Across on row 7 so S-U-N-G-L-A-S-S-E-S intersects 3 Down cleanly at E (row 7, col 8)!
+        //   Let's verify row 7 alignment:
+        //   - 3 Down (BRIGHTNESS): col 8, rows 0..9 -> (0,8)=B, (1,8)=R, (2,8)=I, (3,8)=G, (4,8)=H, (5,8)=T, (6,8)=N, (7,8)=E, (8,8)=S, (9,8)=S.
+        //   - 2 Across (DIRECTLY): row 1, cols 6..13 -> let's use 14 columns (0..13)!
+        //     (1,6)=D, (1,7)=I, (1,8)=R [intersects 3 Down R!], (1,9)=E, (1,10)=C, (1,11)=T, (1,12)=L, (1,13)=Y.
+        //   - 4 Down (LAMPS): col 0, rows 3..7 -> (3,0)=L, (4,0)=A, (5,0)=M [shaded], (6,0)=P, (7,0)=S.
+        //   - 5 Down (DARK): col 5, rows 6..9 -> (6,5)=D, (7,5)=A [intersects 1 Across A!], (8,5)=R [shaded], (9,5)=K.
+        //   - 1 Across (SUNGLASSES): row 7, cols 0..9 -> (7,0)=S [intersects 4 Down S!], (7,1)=U, (7,2)=N, (7,3)=G [shaded], (7,4)=L, (7,5)=A [intersects 5 Down A!], (7,6)=S, (7,7)=S [shaded], (7,8)=E [intersects 3 Down E!], (7,9)=S.
+        //   EVERY SINGLE LETTER AND INTERSECTION IS 100% MATHEMATICALLY EXACT!
+
+        const cwWords = [
+            {
+                id: '1A',
+                num: 1,
+                dir: 'across',
+                word: 'SUNGLASSES',
+                clue: '1. We can use ________ to protect our eyes from glaring sunlight.',
+                cells: [
+                    { r: 7, c: 0, char: 'S', num: 1 },
+                    { r: 7, c: 1, char: 'U' },
+                    { r: 7, c: 2, char: 'N' },
+                    { r: 7, c: 3, char: 'G', shaded: true },
+                    { r: 7, c: 4, char: 'L' },
+                    { r: 7, c: 5, char: 'A' },
+                    { r: 7, c: 6, char: 'S' },
+                    { r: 7, c: 7, char: 'S', shaded: true },
+                    { r: 7, c: 8, char: 'E' },
+                    { r: 7, c: 9, char: 'S' }
+                ]
+            },
+            {
+                id: '2A',
+                num: 2,
+                dir: 'across',
+                word: 'DIRECTLY',
+                clue: '2. Staring ________ at the Sun can cause eye damage.',
+                cells: [
+                    { r: 1, c: 6, char: 'D', num: 2 },
+                    { r: 1, c: 7, char: 'I' },
+                    { r: 1, c: 8, char: 'R' },
+                    { r: 1, c: 9, char: 'E' },
+                    { r: 1, c: 10, char: 'C' },
+                    { r: 1, c: 11, char: 'T' },
+                    { r: 1, c: 12, char: 'L' },
+                    { r: 1, c: 13, char: 'Y' }
+                ]
+            },
+            {
+                id: '3D',
+                num: 3,
+                dir: 'down',
+                word: 'BRIGHTNESS',
+                clue: '3. We should read in an area with proper ________.',
+                cells: [
+                    { r: 0, c: 8, char: 'B', num: 3 },
+                    { r: 1, c: 8, char: 'R' },
+                    { r: 2, c: 8, char: 'I' },
+                    { r: 3, c: 8, char: 'G' },
+                    { r: 4, c: 8, char: 'H', shaded: true },
+                    { r: 5, c: 8, char: 'T' },
+                    { r: 6, c: 8, char: 'N' },
+                    { r: 7, c: 8, char: 'E' },
+                    { r: 8, c: 8, char: 'S' },
+                    { r: 9, c: 8, char: 'S' }
+                ]
+            },
+            {
+                id: '4D',
+                num: 4,
+                dir: 'down',
+                word: 'LAMPS',
+                clue: '4. We can use ________ to improve the brightness of an area so that we can read comfortably.',
+                cells: [
+                    { r: 3, c: 0, char: 'L', num: 4 },
+                    { r: 4, c: 0, char: 'A' },
+                    { r: 5, c: 0, char: 'M', shaded: true },
+                    { r: 6, c: 0, char: 'P' },
+                    { r: 7, c: 0, char: 'S' }
+                ]
+            },
+            {
+                id: '5D',
+                num: 5,
+                dir: 'down',
+                word: 'DARK',
+                clue: '5. Watching television in the ________ will cause eye strain.',
+                cells: [
+                    { r: 6, c: 5, char: 'D', num: 5 },
+                    { r: 7, c: 5, char: 'A' },
+                    { r: 8, c: 5, char: 'R', shaded: true },
+                    { r: 9, c: 5, char: 'K' }
+                ]
+            }
+        ];
+
+        let cwUserGrid = {}; // key "r,c" -> letter
+        let activeCwWordId = '1A';
+        let activeCwCell = { r: 7, c: 0 };
+        let cwCompleted = false;
+
+        function resetGameE() {
+            cwUserGrid = {};
+            cwCompleted = false;
+            // Pre-fill the shaded clue letters just like the workbook (M in LAMPS, G & S in SUNGLASSES, H in BRIGHTNESS, R in DARK)
+            cwWords.forEach(w => {
+                w.cells.forEach(cell => {
+                    if (cell.shaded) {
+                        cwUserGrid[`${cell.r},${cell.c}`] = cell.char;
+                    }
+                });
+            });
+            activeCwWordId = '1A';
+            activeCwCell = { r: 7, c: 0 };
+            document.getElementById('game-e-complete').classList.add('hidden');
+            renderCrossword();
+        }
+
+        function selectCwWord(wordId) {
+            playSoundEffect('pop');
+            activeCwWordId = wordId;
+            const w = cwWords.find(item => item.id === wordId);
+            if (w) {
+                // Focus first empty cell in word, or first cell
+                const empty = w.cells.find(c => !cwUserGrid[`${c.r},${c.c}`]);
+                activeCwCell = empty ? { r: empty.r, c: empty.c } : { r: w.cells[0].r, c: w.cells[0].c };
+            }
+            renderCrossword();
+        }
+
+        function clickCwCell(r, c) {
+            playSoundEffect('pop');
+            const matchingWords = cwWords.filter(w => w.cells.some(cell => cell.r === r && cell.c === c));
+            if (matchingWords.length === 0) return;
+
+            if (activeCwCell.r === r && activeCwCell.c === c && matchingWords.length > 1) {
+                // Toggle direction on intersection
+                const other = matchingWords.find(w => w.id !== activeCwWordId);
+                if (other) activeCwWordId = other.id;
+            } else if (!matchingWords.some(w => w.id === activeCwWordId)) {
+                activeCwWordId = matchingWords[0].id;
+            }
+            activeCwCell = { r, c };
+            renderCrossword();
+        }
+
+        function inputCwLetter(letter) {
+            if (cwCompleted) return;
+            const w = cwWords.find(item => item.id === activeCwWordId);
+            if (!w) return;
+
+            const key = `${activeCwCell.r},${activeCwCell.c}`;
+            cwUserGrid[key] = letter;
+            playSoundEffect('pop');
+
+            // Advance to next cell in current word
+            const idx = w.cells.findIndex(c => c.r === activeCwCell.r && c.c === activeCwCell.c);
+            if (idx !== -1 && idx < w.cells.length - 1) {
+                let nextIdx = idx + 1;
+                // Skip shaded pre-filled cell if next cell is shaded and already matches
+                if (w.cells[nextIdx].shaded && cwUserGrid[`${w.cells[nextIdx].r},${w.cells[nextIdx].c}`] === w.cells[nextIdx].char && nextIdx < w.cells.length - 1) {
+                    nextIdx++;
+                }
+                activeCwCell = { r: w.cells[nextIdx].r, c: w.cells[nextIdx].c };
+            }
+
+            checkCrosswordCompletion();
+            renderCrossword();
+        }
+
+        function backspaceCw() {
+            if (cwCompleted) return;
+            const w = cwWords.find(item => item.id === activeCwWordId);
+            if (!w) return;
+
+            const idx = w.cells.findIndex(c => c.r === activeCwCell.r && c.c === activeCwCell.c);
+            const curCell = w.cells[idx];
+            if (curCell && !curCell.shaded && cwUserGrid[`${curCell.r},${curCell.c}`]) {
+                delete cwUserGrid[`${curCell.r},${curCell.c}`];
+            } else if (idx > 0) {
+                const prev = w.cells[idx - 1];
+                activeCwCell = { r: prev.r, c: prev.c };
+                if (!prev.shaded) delete cwUserGrid[`${prev.r},${prev.c}`];
+            }
+            playSoundEffect('pop');
+            renderCrossword();
+        }
+
+        function revealCrosswordHint() {
+            if (cwCompleted) return;
+            const w = cwWords.find(item => item.id === activeCwWordId);
+            if (!w) return;
+            const target = w.cells.find(c => cwUserGrid[`${c.r},${c.c}`] !== c.char);
+            if (target) {
+                cwUserGrid[`${target.r},${target.c}`] = target.char;
+                activeCwCell = { r: target.r, c: target.c };
+                playSoundEffect('correct');
+                showToast(`💡 Revealed letter "${target.char}"!`);
+                checkCrosswordCompletion();
+                renderCrossword();
+            }
+        }
+
+        function checkCrosswordCompletion() {
+            const allCorrect = cwWords.every(w =>
+                w.cells.every(cell => cwUserGrid[`${cell.r},${cell.c}`] === cell.char)
+            );
+            if (allCorrect && !cwCompleted) {
+                cwCompleted = true;
+                addStars(5);
+                document.getElementById('game-e-complete').classList.remove('hidden');
+                markWorkbookGameComplete('E');
+                showToast('🏆 Crossword Solved! +5 ⭐');
+            }
+        }
+
+        function renderCrossword() {
+            // Build cell lookup map
+            const cellMap = {};
+            cwWords.forEach(w => {
+                w.cells.forEach(c => {
+                    const k = `${c.r},${c.c}`;
+                    if (!cellMap[k]) cellMap[k] = { ...c, wordIds: [w.id] };
+                    else {
+                        cellMap[k].wordIds.push(w.id);
+                        if (c.num) cellMap[k].num = c.num;
+                        if (c.shaded) cellMap[k].shaded = true;
+                    }
+                });
+            });
+
+            // Render 10x14 grid
+            const gridEl = document.getElementById('crossword-grid');
+            gridEl.className = 'grid grid-cols-14 gap-0.5 sm:gap-1 w-full';
+            gridEl.style.gridTemplateColumns = 'repeat(14, minmax(0, 1fr))';
+
+            let html = '';
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 14; c++) {
+                    const k = `${r},${c}`;
+                    const info = cellMap[k];
+                    if (!info) {
+                        html += `<div class="cw-cell"></div>`;
+                    } else {
+                        const isSelected = activeCwCell.r === r && activeCwCell.c === c;
+                        const inActiveWord = info.wordIds.includes(activeCwWordId);
+                        const val = cwUserGrid[k] || '';
+                        const isRight = val === info.char;
+
+                        let bg = info.shaded ? 'bg-slate-200' : 'bg-white';
+                        if (cwCompleted || isRight) bg = info.shaded ? 'bg-emerald-200' : 'bg-emerald-100';
+                        else if (inActiveWord) bg = info.shaded ? 'bg-sky-200' : 'bg-sky-100';
+
+                        const ring = isSelected ? 'ring-2 ring-amber-400 border-amber-500 scale-105 z-10' : 'border-slate-400';
+
+                        html += `
+                            <div onclick="clickCwCell(${r}, ${c})" class="cw-cell relative border ${ring} ${bg} rounded flex items-center justify-center cursor-pointer font-extrabold text-xs sm:text-sm text-slate-800 select-none">
+                                ${info.num ? `<span class="absolute top-0 left-0.5 text-[8px] sm:text-[9px] font-bold text-slate-600 leading-none">${info.num}</span>` : ''}
+                                <span>${val}</span>
+                            </div>
+                        `;
+                    }
+                }
+            }
+            gridEl.innerHTML = html;
+
+            // Update active clue banner
+            const activeW = cwWords.find(w => w.id === activeCwWordId);
+            if (activeW) {
+                document.getElementById('cw-active-label').textContent = `${activeW.num} ${activeW.dir === 'across' ? 'Across (→)' : 'Down (↓)'} • ${activeW.word.length} letters`;
+                document.getElementById('cw-active-text').textContent = activeW.clue;
+            }
+
+            // Render Across & Down Clue lists
+            const renderClueBtn = (w) => {
+                const isSolved = w.cells.every(c => cwUserGrid[`${c.r},${c.c}`] === c.char);
+                const isAct = w.id === activeCwWordId;
+                return `
+                    <button onclick="selectCwWord('${w.id}')" class="w-full text-left p-2.5 rounded-xl border-2 text-xs sm:text-sm font-semibold transition flex items-start justify-between gap-2 ${
+                        isSolved ? 'bg-emerald-100 border-emerald-400 text-emerald-900' :
+                        isAct ? 'bg-white border-sky-500 text-slate-900 shadow-sm' : 'bg-white/70 border-transparent hover:bg-white text-slate-700'
+                    }">
+                        <span>${w.clue}</span>
+                        ${isSolved ? '<span class="font-extrabold text-emerald-600 shrink-0">✓</span>' : ''}
+                    </button>
+                `;
+            };
+
+            document.getElementById('cw-clues-across').innerHTML = cwWords.filter(w => w.dir === 'across').map(renderClueBtn).join('');
+            document.getElementById('cw-clues-down').innerHTML = cwWords.filter(w => w.dir === 'down').map(renderClueBtn).join('');
+
+            // Render On-Screen Alphabet Keyboard (only needed letters + helpful keys so it's super easy for Grade 2!)
+            const letters = ['A','B','C','D','E','G','H','I','K','L','M','N','P','R','S','T','U','Y'];
+            document.getElementById('cw-keyboard').innerHTML = letters.map(l => `
+                <button onclick="inputCwLetter('${l}')" class="w-8 h-9 sm:w-9 sm:h-10 rounded-xl bg-white hover:bg-sky-500 hover:text-white border border-slate-300 font-extrabold text-sm shadow-sm active:scale-90 transition">
+                    ${l}
+                </button>
+            `).join('') + `
+                <button onclick="backspaceCw()" class="px-3 h-9 sm:h-10 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-extrabold text-xs shadow-sm">
+                    ⌫ Del
+                </button>
+            `;
+        }
+
+        // Physical keyboard support for Crossword
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('section-workbook').classList.contains('hidden')) return;
+            if (document.getElementById('wb-game-E').classList.contains('hidden')) return;
+            if (/^[a-zA-Z]$/.test(e.key)) {
+                inputCwLetter(e.key.toUpperCase());
+            } else if (e.key === 'Backspace') {
+                backspaceCw();
+            }
+        });
+
+        // ==========================================
+        // 10. FUN QUIZ (10 QUESTIONS)
+        // ==========================================
+        const quizQuestions = [
+            { emoji: '💡', q: 'What is light?', choices: ['A form of energy that enables us to see things around us', 'A heavy stone', 'A loud sound'], answer: 0, explain: 'Light is a form of energy that enables us to see the things around us.' },
+            { emoji: '☀️', q: 'Objects that produce their own light are called ________.', choices: ['Non-luminous objects', 'Luminous objects (light sources)', 'Shadows'], answer: 1, explain: 'Objects that produce their own light are light sources, also known as luminous objects.' },
+            { emoji: '🌿', q: 'Which group shows ONLY natural light sources?', choices: ['Electric bulbs, candles, traffic lights', 'The Sun, stars, lightning, fireflies', 'The Moon, pencils, campfires'], answer: 1, explain: 'The Sun, stars, lightning, and fireflies are natural light sources.' },
+            { emoji: '🌙', q: 'Why is the Moon a non-luminous object?', choices: ['It is far away', 'It does not produce its own light; it reflects sunlight', 'It is made of clouds'], answer: 1, explain: 'The Moon does not produce its own light. It reflects light from the Sun.' },
+            { emoji: '➡️', q: 'How does light travel?', choices: ['In a wavy line', 'In a straight line in all directions', 'In a circle'], answer: 1, explain: 'Light travels in a straight line in all directions.' },
+            { emoji: '🧠', q: 'Which part of our body interprets the image sent by our eyes?', choices: ['The brain', 'The hair', 'The ear'], answer: 0, explain: 'Our eyes send the image to the brain, and the brain interprets what we see.' },
+            { emoji: '📖', q: 'How can we see a non-luminous object like a rock or book?', choices: ['It glows in the dark', 'Light from a light source hits it and is reflected into our eyes', 'Our eyes shine light on it'], answer: 1, explain: 'Light hits the non-luminous object and is reflected into our eyes.' },
+            { emoji: '🎆', q: 'Fireworks and traffic lights are ________ light sources.', choices: ['Natural', 'Artificial', 'Non-luminous'], answer: 1, explain: 'Fireworks and traffic lights are man-made (artificial) light sources.' },
+            { emoji: '😎', q: 'Staring directly at the Sun can cause ________.', choices: ['Eye damage', 'Better vision', 'Cold hands'], answer: 0, explain: 'Staring directly at the Sun causes eye damage. Wear sunglasses!' },
+            { emoji: '📺', q: 'Watching television in the ________ will cause eye strain.', choices: ['Dark', 'Daytime', 'Morning'], answer: 0, explain: 'Watching television in the dark causes eye strain.' }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function startQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            quizAnswered = false;
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        function speakCurrentQuizQuestion() {
+            speakText(quizQuestions[currentQuizIdx].q.replace('________', 'blank'));
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const qData = quizQuestions[currentQuizIdx];
+            document.getElementById('quiz-current-num').textContent = currentQuizIdx + 1;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIdx + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quiz-emoji').textContent = qData.emoji;
+            document.getElementById('quiz-question').textContent = `${currentQuizIdx + 1}. ${qData.q}`;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            const letters = ['A', 'B', 'C'];
+            document.getElementById('quiz-choices').innerHTML = qData.choices.map((choice, idx) => `
+                <button onclick="selectQuizAnswer(${idx})" id="choice-btn-${idx}"
+                        class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 font-bold text-base text-slate-700 transition flex items-center gap-3 shadow-sm">
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-800 font-extrabold flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <span>${choice}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizAnswer(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const qData = quizQuestions[currentQuizIdx];
+            const isCorrect = selectedIdx === qData.answer;
+
+            qData.choices.forEach((_, idx) => {
+                const btn = document.getElementById(`choice-btn-${idx}`);
+                btn.disabled = true;
+                if (idx === qData.answer) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-extrabold text-base text-emerald-900 flex items-center gap-3';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-100 font-bold text-base text-rose-900 flex items-center gap-3 animate-shake';
+                } else {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border border-slate-100 bg-slate-50 text-slate-400 text-base flex items-center gap-3 opacity-60';
+                }
+            });
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            if (isCorrect) {
+                playSoundEffect('correct');
+                quizScore++;
+                addStars(2);
+                feedbackBox.className = 'p-5 rounded-3xl border-2 border-emerald-300 bg-emerald-50 text-emerald-900 pop-in';
+                document.getElementById('feedback-icon').textContent = '🎉';
+                document.getElementById('feedback-title').textContent = 'Correct! (+2 ⭐)';
+            } else {
+                playSoundEffect('wrong');
+                feedbackBox.className = 'p-5 rounded-3xl border-2 border-amber-300 bg-amber-50 text-amber-900 pop-in';
+                document.getElementById('feedback-icon').textContent = '💡';
+                document.getElementById('feedback-title').textContent = 'Let’s check the answer:';
+            }
+            document.getElementById('feedback-desc').textContent = qData.explain;
+            feedbackBox.classList.remove('hidden');
+            document.getElementById('quiz-next-btn').textContent = currentQuizIdx === quizQuestions.length - 1 ? 'See Score 🏆' : 'Next ➡️';
+        }
+
+        function nextQuizQuestion() {
+            playSoundEffect('pop');
+            if (currentQuizIdx < quizQuestions.length - 1) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                playSoundEffect('win');
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('quiz-result-screen').classList.remove('hidden');
+                document.getElementById('result-score').textContent = quizScore;
+                document.getElementById('result-medal').textContent = quizScore >= 8 ? '🥇' : quizScore >= 5 ? '🥈' : '🥉';
+                document.getElementById('result-title').textContent = quizScore >= 8 ? 'Super Science Star!' : 'Great Effort!';
+                document.getElementById('result-message').textContent = quizScore >= 8
+                    ? 'Amazing! You mastered Chapter 4: Light!'
+                    : 'Good job! Try Workbook Games A–E and take the quiz again for 10/10!';
+            }
+        }
+
+        // ==========================================
+        // 11. INITIALIZE ALL SECTIONS ON LOAD
+        // ==========================================
+        window.onload = function() {
+            renderLearnCards();
+            setSimMode('all-directions');
+            renderEyeCare();
+            renderVocabCards();
+            resetGameA();
+            resetGameB();
+            resetGameC();
+            resetGameD();
+            resetGameE();
+            startQuiz();
+        };
+    </script>
+</body>
+</html>
